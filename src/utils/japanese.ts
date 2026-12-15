@@ -1,0 +1,146 @@
+import type { ScriptFilter } from '../types';
+
+export interface ParsedWord {
+  base: string;
+  stars: number;
+}
+
+const TRAILING_STARS_RE = /\*+$/;
+
+export function parseWordEntry(raw: string): ParsedWord {
+  const match = raw.match(TRAILING_STARS_RE);
+  if (!match) {
+    return { base: raw, stars: 0 };
+  }
+  const stars = match[0].length;
+  return {
+    base: raw.slice(0, raw.length - stars),
+    stars,
+  };
+}
+
+export function stripStars(raw: string): string {
+  return raw.replace(TRAILING_STARS_RE, '');
+}
+
+export function formatWordEntry(base: string, stars: number): string {
+  const clamped = Math.max(0, stars);
+  return clamped === 0 ? base : `${base}${'*'.repeat(clamped)}`;
+}
+
+export function countJapaneseChars(baseWord: string): number {
+  return [...baseWord].length;
+}
+
+function isKanjiCodePoint(cp: number): boolean {
+  return (
+    cp === 0x3005 || // 々 kanji iteration mark
+    (cp >= 0x4e00 && cp <= 0x9fff) || // CJK Unified Ideographs
+    (cp >= 0x3400 && cp <= 0x4dbf) || // CJK Extension A
+    (cp >= 0xf900 && cp <= 0xfaff) || // CJK Compatibility Ideographs
+    (cp >= 0x20000 && cp <= 0x2fa1f) // CJK Extensions B-F & Compat Supplement
+  );
+}
+
+function isHiraganaCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x3041 && cp <= 0x3096) ||
+    (cp >= 0x309d && cp <= 0x309f)
+  );
+}
+
+function isKatakanaCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x30a1 && cp <= 0x30fa) ||
+    (cp >= 0x30fd && cp <= 0x30ff)
+  );
+}
+
+export function classifyScript(baseWord: string): Exclude<ScriptFilter, 'all'> {
+  const chars = [...baseWord];
+  if (chars.length === 0) return 'mixed';
+
+  let hasKanji = false;
+  let hasHiragana = false;
+  let hasKatakana = false;
+  let hasProlongedMark = false;
+  let hasOther = false;
+
+  for (const ch of chars) {
+    const cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
+    if (cp === 0x30fc) {
+      // Prolonged sound mark 'ー'
+      hasProlongedMark = true;
+    } else if (isKanjiCodePoint(cp)) {
+      hasKanji = true;
+    } else if (isHiraganaCodePoint(cp)) {
+      hasHiragana = true;
+    } else if (isKatakanaCodePoint(cp)) {
+      hasKatakana = true;
+    } else {
+      hasOther = true;
+    }
+  }
+
+  if (hasOther) return 'mixed';
+  if (hasKanji && !hasHiragana && !hasKatakana && !hasProlongedMark) {
+    return 'kanji';
+  }
+  if (hasHiragana && !hasKanji && !hasKatakana) {
+    return 'hiragana';
+  }
+  if ((hasKatakana || hasProlongedMark) && !hasKanji && !hasHiragana) {
+    return 'katakana';
+  }
+  return 'mixed';
+}
+
+export function formatSectionLabel(filename: string): string {
+  const stem = filename.replace(/\.json$/i, '');
+  const jlptMatch = stem.match(/^jlpt[-_ ]?n([1-5])$/i);
+  if (jlptMatch) {
+    return `JLPT N${jlptMatch[1]}`;
+  }
+  return stem
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function detectRepoFromLocation(hostname: string, pathname: string): string {
+  const lowerHost = hostname.toLowerCase();
+  if (!lowerHost.endsWith('.github.io')) {
+    return '';
+  }
+  const owner = hostname.slice(0, -'.github.io'.length);
+  const segments = pathname.split('/').filter(Boolean);
+  if (owner && segments.length > 0 && segments[0]) {
+    return `${owner}/${segments[0]}`;
+  }
+  return '';
+}
+
+export function buildJishoUrl(cleanWord: string): string {
+  return `https://jisho.org/search/${encodeURIComponent(cleanWord)}`;
+}
+
+export function buildAiPrompt(cleanWord: string): string {
+  return `Explique le mot japonais « ${cleanWord} », ses nuances, ses lectures et donne 3 phrases d'exemple naturelles.`;
+}
+
+export function detectJsonIndent(rawJson: string): string | number {
+  const match = rawJson.match(/^\[\r?\n([ \t]+)"/m);
+  if (match && match[1]) {
+    return match[1];
+  }
+  return 2;
+}
+
+export function serializeJsonArray(items: string[], indent: string | number = 2): string {
+  return `${JSON.stringify(items, null, indent)}\n`;
+}
+
+export function serializeJsonObject(obj: unknown): string {
+  return `${JSON.stringify(obj, null, 2)}\n`;
+}
