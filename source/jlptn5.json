@@ -1,655 +1,5457 @@
 [
-  "学校",
-  "川",
-  "手",
-  "戸",
-  "メガネ",
-  "煙草",
-  "赤",
-  "仕事",
-  "英語",
-  "問題",
-  "部屋",
-  "子供",
-  "時間",
-  "雨",
-  "先生",
-  "年",
-  "手紙",
-  "電話",
-  "水",
-  "病気",
-  "会社",
-  "結婚",
-  "言葉",
-  "目",
-  "走る",
-  "名前",
-  "旅行",
-  "道",
-  "飛行機",
-  "映画",
-  "音楽",
-  "木",
-  "大学",
-  "時計",
-  "家族",
-  "花",
-  "猫",
-  "毎日",
-  "宿題",
-  "雪",
-  "山",
-  "窓",
-  "動物",
-  "夜",
-  "料理",
-  "夏",
-  "新聞",
-  "公園",
-  "意味",
-  "自転車",
-  "足",
-  "電車",
-  "散歩",
-  "声",
-  "朝",
-  "歌",
-  "靴",
-  "箱",
-  "机",
-  "帽子",
-  "海",
-  "授業",
-  "銀行",
-  "写真",
-  "冬",
-  "村",
-  "傘",
-  "口",
-  "橋",
-  "病院",
-  "春",
-  "図書館",
-  "買い物",
-  "椅子",
-  "自動車",
-  "色",
-  "卵",
-  "肉",
-  "風邪",
-  "掃除",
-  "紙",
-  "鍵",
-  "雑誌",
-  "切符",
-  "外国人",
-  "財布",
-  "鉛筆",
-  "大人",
-  "塩",
-  "地図",
-  "砂糖",
-  "夏休み",
-  "池",
-  "郵便局",
-  "教室",
-  "耳",
-  "切手",
-  "台所",
-  "電気",
-  "歯",
-  "作文",
-  "紅茶",
-  "家庭",
-  "野菜",
-  "風呂",
-  "玄関",
-  "地下鉄",
-  "鼻",
-  "緑",
-  "昼",
-  "西",
-  "白",
-  "洗濯",
-  "冷蔵庫",
-  "火曜日",
-  "南",
-  "北",
-  "茶色",
-  "喫茶店",
-  "黒",
-  "青",
-  "靴下",
-  "封筒",
-  "辺",
-  "黄色",
-  "映画館",
-  "箸",
-  "食堂",
-  "牛肉",
-  "交差点",
-  "茶碗",
-  "漢字",
-  "曇り",
-  "背広",
-  "万年筆",
-  "灰皿",
-  "大使館",
-  "豚肉",
-  "交番",
-  "飲む",
-  "上げる",
-  "頭",
-  "日曜日",
-  "誕生日",
-  "可愛い",
-  "鞄",
-  "土曜日",
-  "月曜日",
-  "金曜日",
-  "花瓶",
-  "本棚",
-  "木曜日",
-  "石鹸",
-  "水曜日",
-  "飴",
-  "八百屋",
-  "成る",
-  "より",
-  "一番",
-  "私",
-  "外",
-  "姉",
-  "百",
-  "有る",
-  "其の",
-  "言う",
-  "出来る",
-  "良い",
-  "下さい",
-  "見る",
-  "此の",
-  "自分",
-  "知る",
-  "持つ",
-  "何",
-  "車",
-  "話す",
-  "今",
-  "今日",
-  "買う",
-  "読む",
-  "皆",
-  "新しい",
-  "話",
-  "明日",
-  "昨日",
-  "出る",
-  "勉強",
-  "取る",
-  "誰",
-  "お金",
-  "男",
-  "犬",
-  "使う",
-  "大変",
-  "待つ",
-  "作る",
-  "後ろ",
-  "町",
-  "駅",
-  "少し",
-  "貴方",
-  "欲しい",
-  "行く",
-  "乗る",
-  "大きな",
-  "医者",
-  "終わる",
-  "学生",
-  "長い",
-  "何の",
-  "国",
-  "又",
-  "高い",
-  "余り",
-  "難しい",
-  "友達",
-  "一つ",
-  "本当",
-  "寝る",
-  "生徒",
-  "忙しい",
-  "両親",
-  "泳ぐ",
-  "出す",
-  "立つ",
-  "早い",
-  "楽しい",
-  "面白い",
-  "絵",
-  "女の子",
-  "着る",
-  "上手",
-  "古い",
-  "強い",
-  "全部",
-  "呼ぶ",
-  "午後",
-  "掛ける",
-  "辞書",
-  "天気",
-  "体",
-  "大きい",
-  "昨夜",
-  "質問",
-  "有名",
-  "兄",
-  "歌う",
-  "上る",
-  "服",
-  "鳥",
-  "時々",
-  "妹",
-  "二つ",
-  "頼む",
-  "今朝",
-  "お父さん",
-  "遅い",
-  "借りる",
-  "薬",
-  "庭",
-  "外国",
-  "小さい",
-  "元気",
-  "弟",
-  "今年",
-  "魚",
-  "お母さん",
-  "男の子",
-  "飛ぶ",
-  "売る",
-  "静か",
-  "休む",
-  "食べ物",
-  "大切",
-  "警官",
-  "来週",
-  "建物",
-  "暖かい",
-  "降りる",
-  "止まる",
-  "一緒",
-  "先週",
-  "白い",
-  "少ない",
-  "二",
-  "赤い",
-  "洗う",
-  "嫌い",
-  "立派",
-  "暇",
-  "お茶",
-  "広い",
-  "去年",
-  "隣",
-  "大好き",
-  "女",
-  "切る",
-  "多分",
-  "毎朝",
-  "荷物",
-  "番号",
-  "返す",
-  "来年",
-  "明るい",
-  "近い",
-  "向こう",
-  "始め",
-  "痛い",
-  "秋",
-  "休み",
-  "練習",
-  "十",
-  "上着",
-  "先月",
-  "結構",
-  "兄弟",
-  "毎年",
-  "来月",
-  "五",
-  "飲み物",
-  "牛乳",
-  "弱い",
-  "三",
-  "大丈夫",
-  "黒い",
-  "半分",
-  "皆さん",
-  "押す",
-  "勤める",
-  "熱い",
-  "三つ",
-  "果物",
-  "今週",
-  "甘い",
-  "右",
-  "晩",
-  "大勢",
-  "幾つ",
-  "階段",
-  "張る",
-  "夕方",
-  "低い",
-  "左",
-  "毎週",
-  "下手",
-  "千",
-  "渡す",
-  "午前",
-  "便利",
-  "丸い",
-  "今月",
-  "浴びる",
-  "半",
-  "洋服",
-  "撮る",
-  "締める",
-  "文章",
-  "薄い",
-  "八",
-  "横",
-  "四つ",
-  "六",
-  "丈夫",
-  "毎晩",
-  "東",
-  "五つ",
-  "晴れ",
-  "細い",
-  "廊下",
-  "太い",
-  "縦",
-  "留学生",
-  "七つ",
-  "九つ",
-  "一昨年",
-  "人",
-  "居る",
-  "其れ",
-  "物",
-  "家",
-  "本",
-  "迚も",
-  "会う",
-  "好き",
-  "分かる",
-  "此れ",
-  "聞く",
-  "所",
-  "先",
-  "何時も",
-  "書く",
-  "沢山",
-  "入る",
-  "置く",
-  "何処",
-  "住む",
-  "食べる",
-  "歩く",
-  "働く",
-  "着く",
-  "上",
-  "悪い",
-  "教える",
-  "降る",
-  "死ぬ",
-  "帰る",
-  "多い",
-  "出かける",
-  "若い",
-  "掛かる",
-  "同じ",
-  "起きる",
-  "座る",
-  "店",
-  "入れる",
-  "何方",
-  "一寸",
-  "疲れる",
-  "開ける",
-  "何故",
-  "一日",
-  "寒い",
-  "見せる",
-  "違う",
-  "如何して",
-  "付ける",
-  "覚える",
-  "風",
-  "近く",
-  "困る",
-  "生まれる",
-  "丁度",
-  "初めて",
-  "始まる",
-  "貸す",
-  "綺麗",
-  "幾ら",
-  "空",
-  "弾く",
-  "暑い",
-  "遊ぶ",
-  "然し",
-  "無くす",
-  "色々",
-  "渡る",
-  "暗い",
-  "此方",
-  "重い",
-  "今晩",
-  "美味しい",
-  "消す",
-  "易しい",
-  "閉める",
-  "安い",
-  "遠い",
-  "短い",
-  "晴れる",
-  "消える",
-  "冷たい",
-  "青い",
-  "頁",
-  "吹く",
-  "奥さん",
-  "引く",
-  "段々",
-  "習う",
-  "彼処",
-  "狭い",
-  "軽い",
-  "脱ぐ",
-  "万",
-  "並ぶ",
-  "煩い",
-  "吸う",
-  "閉まる",
-  "詰らない",
-  "咲く",
-  "真っ直ぐ",
-  "一",
-  "お祖母さん",
-  "其方",
-  "涼しい",
-  "厚い",
-  "お兄さん",
-  "お姉さん",
-  "危ない",
-  "並べる",
-  "汚い",
-  "お腹",
-  "不味い",
-  "曇る",
-  "ご飯",
-  "お菓子",
-  "磨く",
-  "黄色い",
-  "賑やか",
-  "鳴く",
-  "夕飯",
-  "葉書",
-  "六つ",
-  "お巡りさん",
-  "お手洗い",
-  "零",
-  "差す",
-  "２０日",
-  "粁",
-  "八つ",
-  "再来年",
-  "燐寸",
-  "良く",
-  "其処",
-  "小さな",
-  "答える",
-  "もう一度",
-  "要る",
-  "お風呂",
-  "背",
-  "朝ごはん",
-  "お弁当",
-  "晩御飯",
-  "昼ご飯",
-  "でも",
-  "等",
-  "クラス",
-  "プール",
-  "中",
-  "テレビ",
-  "珈琲",
-  "ホテル",
-  "ニュース",
-  "テーブル",
-  "カメラ",
-  "タクシー",
-  "スポーツ",
-  "ラジオ",
-  "ペン",
-  "レストラン",
-  "テスト",
-  "ベッド",
-  "ナイフ",
-  "シャツ",
-  "ネクタイ",
-  "ギター",
-  "セーター",
-  "米",
-  "アパート",
-  "ポケット",
-  "バター",
-  "キロ",
-  "スカート",
-  "レコード",
-  "エレベーター",
-  "洋袴",
-  "ポスト",
-  "コピー",
-  "シャワー",
-  "ハンカチ",
-  "一昨日",
-  "テープ",
-  "ストーブ",
-  "カップ",
-  "ボールペン",
-  "スプーン",
-  "スリッパ",
-  "醤油",
-  "はい",
-  "ペット",
-  "テープレコーダー",
-  "為る",
-  "彼",
-  "１日",
-  "３日",
-  "５日",
-  "２日",
-  "１０日",
-  "６日",
-  "８日",
-  "９日",
-  "来る",
-  "後",
-  "一人",
-  "二人",
-  "側",
-  "辛い",
-  "門",
-  "角",
-  "毎月",
-  "七",
-  "伯母さん",
-  "四",
-  "お酒",
-  "入り口",
-  "出口",
-  "お皿",
-  "此処",
-  "前",
-  "もう",
-  "如何",
-  "方",
-  "未だ",
-  "もっと",
-  "何時",
-  "パーティー",
-  "他",
-  "次",
-  "ドア",
-  "何方",
-  "誰か",
-  "開く",
-  "どうぞ",
-  "こんな",
-  "下",
-  "而して",
-  "ゆっくり",
-  "さあ",
-  "どうも",
-  "じゃあ",
-  "それから",
-  "ええ",
-  "ノート",
-  "釦",
-  "デパート",
-  "トイレ",
-  "それでは",
-  "明後日",
-  "何れ",
-  "２０歳",
-  "彼方",
-  "では",
-  "フィルム",
-  "温い",
-  "カレンダー",
-  "４日",
-  "７日",
-  "然うして",
-  "瓦",
-  "瓩",
-  "直ぐに",
-  "一月",
-  "あの",
-  "忘れる",
-  "カレー",
-  "字引",
-  "パン",
-  "バス",
-  "いいえ",
-  "三",
-  "コート",
-  "洋杯",
-  "フォーク",
-  "ラジカセ",
-  "マッチ"
+  {
+    "word": "所",
+    "furigana": "ところ",
+    "romaji": "tokoro",
+    "categories": [
+      "nom",
+      "particule",
+      "conjonction",
+      "compteur"
+    ]
+  },
+  {
+    "word": "学校",
+    "furigana": "がっこう",
+    "romaji": "gakkou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "川",
+    "furigana": "かわ",
+    "romaji": "kawa",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "手",
+    "furigana": "て",
+    "romaji": "te",
+    "categories": [
+      "nom",
+      "suffixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "戸",
+    "furigana": "と",
+    "romaji": "to",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "メガネ",
+    "furigana": "メガネ",
+    "romaji": "megane",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "煙草",
+    "furigana": "タバコ",
+    "romaji": "tabako",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "赤",
+    "furigana": "あか",
+    "romaji": "aka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "仕事",
+    "furigana": "しごと",
+    "romaji": "shigoto",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "英語",
+    "furigana": "えいご",
+    "romaji": "eigo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "問題",
+    "furigana": "もんだい",
+    "romaji": "mondai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "部屋",
+    "furigana": "へや",
+    "romaji": "heya",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "子供",
+    "furigana": "こども",
+    "romaji": "kodomo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "時間",
+    "furigana": "じかん",
+    "romaji": "jikan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "雨",
+    "furigana": "あめ",
+    "romaji": "ame",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "先生",
+    "furigana": "せんせい",
+    "romaji": "sensei",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "年",
+    "furigana": "とし",
+    "romaji": "toshi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "手紙",
+    "furigana": "てがみ",
+    "romaji": "tegami",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "電話",
+    "furigana": "でんわ",
+    "romaji": "denwa",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "水",
+    "furigana": "みず",
+    "romaji": "mizu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "病気",
+    "furigana": "びょうき",
+    "romaji": "byouki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "会社",
+    "furigana": "かいしゃ",
+    "romaji": "kaisha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "結婚",
+    "furigana": "けっこん",
+    "romaji": "kekkon",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "言葉",
+    "furigana": "ことば",
+    "romaji": "kotoba",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "目",
+    "furigana": "め",
+    "romaji": "me",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "走る",
+    "furigana": "はしる",
+    "romaji": "hashiru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "名前",
+    "furigana": "なまえ",
+    "romaji": "namae",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "旅行",
+    "furigana": "りょこう",
+    "romaji": "ryokou",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "道",
+    "furigana": "みち",
+    "romaji": "michi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "飛行機",
+    "furigana": "ひこうき",
+    "romaji": "hikouki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "映画",
+    "furigana": "えいが",
+    "romaji": "eiga",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "音楽",
+    "furigana": "おんがく",
+    "romaji": "ongaku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "木",
+    "furigana": "き",
+    "romaji": "ki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大学",
+    "furigana": "だいがく",
+    "romaji": "daigaku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "時計",
+    "furigana": "とけい",
+    "romaji": "tokei",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "家族",
+    "furigana": "かぞく",
+    "romaji": "kazoku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "花",
+    "furigana": "はな",
+    "romaji": "hana",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "猫",
+    "furigana": "ねこ",
+    "romaji": "neko",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "毎日",
+    "furigana": "まいにち",
+    "romaji": "mainichi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "宿題",
+    "furigana": "しゅくだい",
+    "romaji": "shukudai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "雪",
+    "furigana": "ゆき",
+    "romaji": "yuki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "山",
+    "furigana": "やま",
+    "romaji": "yama",
+    "categories": [
+      "nom",
+      "compteur",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "窓",
+    "furigana": "まど",
+    "romaji": "mado",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "動物",
+    "furigana": "どうぶつ",
+    "romaji": "doubutsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "夜",
+    "furigana": "よる",
+    "romaji": "yoru",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "料理",
+    "furigana": "りょうり",
+    "romaji": "ryouri",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "夏",
+    "furigana": "なつ",
+    "romaji": "natsu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "新聞",
+    "furigana": "しんぶん",
+    "romaji": "shinbun",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "公園",
+    "furigana": "こうえん",
+    "romaji": "kouen",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "意味",
+    "furigana": "いみ",
+    "romaji": "imi",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "自転車",
+    "furigana": "じてんしゃ",
+    "romaji": "jitensha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "足",
+    "furigana": "あし",
+    "romaji": "ashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "電車",
+    "furigana": "でんしゃ",
+    "romaji": "densha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "散歩",
+    "furigana": "さんぽ",
+    "romaji": "sanpo",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "声",
+    "furigana": "こえ",
+    "romaji": "koe",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "朝",
+    "furigana": "あさ",
+    "romaji": "asa",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "歌",
+    "furigana": "うた",
+    "romaji": "uta",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "靴",
+    "furigana": "くつ",
+    "romaji": "kutsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "箱",
+    "furigana": "はこ",
+    "romaji": "hako",
+    "categories": [
+      "nom",
+      "suffixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "机",
+    "furigana": "つくえ",
+    "romaji": "tsukue",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "帽子",
+    "furigana": "ぼうし",
+    "romaji": "boushi",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "海",
+    "furigana": "うみ",
+    "romaji": "umi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "授業",
+    "furigana": "じゅぎょう",
+    "romaji": "jugyou",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "銀行",
+    "furigana": "ぎんこう",
+    "romaji": "ginkou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "写真",
+    "furigana": "しゃしん",
+    "romaji": "shashin",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "冬",
+    "furigana": "ふゆ",
+    "romaji": "fuyu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "村",
+    "furigana": "むら",
+    "romaji": "mura",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "傘",
+    "furigana": "かさ",
+    "romaji": "kasa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "口",
+    "furigana": "くち",
+    "romaji": "kuchi",
+    "categories": [
+      "nom",
+      "suffixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "橋",
+    "furigana": "はし",
+    "romaji": "hashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "病院",
+    "furigana": "びょういん",
+    "romaji": "byouin",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "春",
+    "furigana": "はる",
+    "romaji": "haru",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "図書館",
+    "furigana": "としょかん",
+    "romaji": "toshokan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "買い物",
+    "furigana": "かいもの",
+    "romaji": "kaimono",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "椅子",
+    "furigana": "いす",
+    "romaji": "isu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "自動車",
+    "furigana": "じどうしゃ",
+    "romaji": "jidousha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "色",
+    "furigana": "いろ",
+    "romaji": "iro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "卵",
+    "furigana": "たまご",
+    "romaji": "tamago",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "肉",
+    "furigana": "にく",
+    "romaji": "niku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "風邪",
+    "furigana": "かぜ",
+    "romaji": "kaze",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "掃除",
+    "furigana": "そうじ",
+    "romaji": "souji",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "紙",
+    "furigana": "かみ",
+    "romaji": "kami",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "鍵",
+    "furigana": "かぎ",
+    "romaji": "kagi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "雑誌",
+    "furigana": "ざっし",
+    "romaji": "zasshi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "切符",
+    "furigana": "きっぷ",
+    "romaji": "kippu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "外国人",
+    "furigana": "がいこくじん",
+    "romaji": "gaikokujin",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "財布",
+    "furigana": "さいふ",
+    "romaji": "saifu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "鉛筆",
+    "furigana": "えんぴつ",
+    "romaji": "enpitsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大人",
+    "furigana": "おとな",
+    "romaji": "otona",
+    "categories": [
+      "nom",
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "塩",
+    "furigana": "しお",
+    "romaji": "shio",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "地図",
+    "furigana": "ちず",
+    "romaji": "chizu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "砂糖",
+    "furigana": "さとう",
+    "romaji": "satou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "夏休み",
+    "furigana": "なつやすみ",
+    "romaji": "natsuyasumi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "郵便局",
+    "furigana": "ゆうびんきょく",
+    "romaji": "yuubinkyoku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "池",
+    "furigana": "いけ",
+    "romaji": "ike",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "教室",
+    "furigana": "きょうしつ",
+    "romaji": "kyoushitsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "耳",
+    "furigana": "みみ",
+    "romaji": "mimi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "切手",
+    "furigana": "きって",
+    "romaji": "kitte",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "台所",
+    "furigana": "だいどころ",
+    "romaji": "daidokoro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "電気",
+    "furigana": "でんき",
+    "romaji": "denki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "作文",
+    "furigana": "さくぶん",
+    "romaji": "sakubun",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "歯",
+    "furigana": "は",
+    "romaji": "ha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "紅茶",
+    "furigana": "こうちゃ",
+    "romaji": "koucha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "家庭",
+    "furigana": "かてい",
+    "romaji": "katei",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "野菜",
+    "furigana": "やさい",
+    "romaji": "yasai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "風呂",
+    "furigana": "ふろ",
+    "romaji": "furo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "玄関",
+    "furigana": "げんかん",
+    "romaji": "genkan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "地下鉄",
+    "furigana": "ちかてつ",
+    "romaji": "chikatetsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "鼻",
+    "furigana": "はな",
+    "romaji": "hana",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "緑",
+    "furigana": "みどり",
+    "romaji": "midori",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "昼",
+    "furigana": "ひる",
+    "romaji": "hiru",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "西",
+    "furigana": "にし",
+    "romaji": "nishi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "白",
+    "furigana": "しろ",
+    "romaji": "shiro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "洗濯",
+    "furigana": "せんたく",
+    "romaji": "sentaku",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "冷蔵庫",
+    "furigana": "れいぞうこ",
+    "romaji": "reizouko",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "火曜日",
+    "furigana": "かようび",
+    "romaji": "kayoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "南",
+    "furigana": "みなみ",
+    "romaji": "minami",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "北",
+    "furigana": "きた",
+    "romaji": "kita",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "茶色",
+    "furigana": "ちゃいろ",
+    "romaji": "chairo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "黒",
+    "furigana": "くろ",
+    "romaji": "kuro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "喫茶店",
+    "furigana": "きっさてん",
+    "romaji": "kissaten",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "青",
+    "furigana": "あお",
+    "romaji": "ao",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "靴下",
+    "furigana": "くつした",
+    "romaji": "kutsushita",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "封筒",
+    "furigana": "ふうとう",
+    "romaji": "fuutou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "辺",
+    "furigana": "へん",
+    "romaji": "hen",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "黄色",
+    "furigana": "きいろ",
+    "romaji": "kiiro",
+    "categories": [
+      "nom",
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "映画館",
+    "furigana": "えいがかん",
+    "romaji": "eigakan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "箸",
+    "furigana": "はし",
+    "romaji": "hashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "食堂",
+    "furigana": "しょくどう",
+    "romaji": "shokudou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "牛肉",
+    "furigana": "ぎゅうにく",
+    "romaji": "gyuuniku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "交差点",
+    "furigana": "こうさてん",
+    "romaji": "kousaten",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "茶碗",
+    "furigana": "ちゃわん",
+    "romaji": "chawan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "曇り",
+    "furigana": "くもり",
+    "romaji": "kumori",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "漢字",
+    "furigana": "かんじ",
+    "romaji": "kanji",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "背広",
+    "furigana": "せびろ",
+    "romaji": "sebiro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "万年筆",
+    "furigana": "まんねんひつ",
+    "romaji": "mannenhitsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "灰皿",
+    "furigana": "はいざら",
+    "romaji": "haizara",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大使館",
+    "furigana": "たいしかん",
+    "romaji": "taishikan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "交番",
+    "furigana": "こうばん",
+    "romaji": "kouban",
+    "categories": [
+      "nom",
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "豚肉",
+    "furigana": "ぶたにく",
+    "romaji": "butaniku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "飲む",
+    "furigana": "のむ",
+    "romaji": "nomu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "上げる",
+    "furigana": "あげる",
+    "romaji": "ageru",
+    "categories": [
+      "verbe -ru",
+      "auxiliaire",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "頭",
+    "furigana": "あたま",
+    "romaji": "atama",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "日曜日",
+    "furigana": "にちようび",
+    "romaji": "nichiyoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "誕生日",
+    "furigana": "たんじょうび",
+    "romaji": "tanjoubi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "可愛い",
+    "furigana": "かわいい",
+    "romaji": "kawaii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "鞄",
+    "furigana": "かばん",
+    "romaji": "kaban",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "土曜日",
+    "furigana": "どようび",
+    "romaji": "doyoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "月曜日",
+    "furigana": "げつようび",
+    "romaji": "getsuyoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "金曜日",
+    "furigana": "きんようび",
+    "romaji": "kin'youbi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "花瓶",
+    "furigana": "かびん",
+    "romaji": "kabin",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "木曜日",
+    "furigana": "もくようび",
+    "romaji": "mokuyoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "本棚",
+    "furigana": "ほんだな",
+    "romaji": "hondana",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "石鹸",
+    "furigana": "せっけん",
+    "romaji": "sekken",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "水曜日",
+    "furigana": "すいようび",
+    "romaji": "suiyoubi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "飴",
+    "furigana": "あめ",
+    "romaji": "ame",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "八百屋",
+    "furigana": "やおや",
+    "romaji": "yaoya",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "成る",
+    "furigana": "なる",
+    "romaji": "naru",
+    "categories": [
+      "verbe -u",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "より",
+    "furigana": "より",
+    "romaji": "yori",
+    "categories": [
+      "particule",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "一番",
+    "furigana": "いちばん",
+    "romaji": "ichiban",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "私",
+    "furigana": "わたし",
+    "romaji": "watashi",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "外",
+    "furigana": "そと",
+    "romaji": "soto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "姉",
+    "furigana": "あね",
+    "romaji": "ane",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "百",
+    "furigana": "ひゃく",
+    "romaji": "hyaku",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "有る",
+    "furigana": "ある",
+    "romaji": "aru",
+    "categories": [
+      "verbe -u",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "其の",
+    "furigana": "その",
+    "romaji": "sono",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "言う",
+    "furigana": "いう",
+    "romaji": "iu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "出来る",
+    "furigana": "できる",
+    "romaji": "dekiru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "良い",
+    "furigana": "よい",
+    "romaji": "yoi",
+    "categories": [
+      "-i adjectif",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "下さい",
+    "furigana": "ください",
+    "romaji": "kudasai",
+    "categories": [
+      "expression"
+    ]
+  },
+  {
+    "word": "見る",
+    "furigana": "みる",
+    "romaji": "miru",
+    "categories": [
+      "verbe -ru",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "此の",
+    "furigana": "この",
+    "romaji": "kono",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "自分",
+    "furigana": "じぶん",
+    "romaji": "jibun",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "知る",
+    "furigana": "しる",
+    "romaji": "shiru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "持つ",
+    "furigana": "もつ",
+    "romaji": "motsu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "何",
+    "furigana": "なに",
+    "romaji": "nani",
+    "categories": [
+      "pronom",
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "車",
+    "furigana": "くるま",
+    "romaji": "kuruma",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "話す",
+    "furigana": "はなす",
+    "romaji": "hanasu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "今",
+    "furigana": "いま",
+    "romaji": "ima",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "今日",
+    "furigana": "きょう",
+    "romaji": "kyou",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "買う",
+    "furigana": "かう",
+    "romaji": "kau",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "読む",
+    "furigana": "よむ",
+    "romaji": "yomu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "皆",
+    "furigana": "みな",
+    "romaji": "mina",
+    "categories": [
+      "nom",
+      "pronom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "新しい",
+    "furigana": "あたらしい",
+    "romaji": "atarashii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "話",
+    "furigana": "はなし",
+    "romaji": "hanashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "明日",
+    "furigana": "あした",
+    "romaji": "ashita",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "昨日",
+    "furigana": "きのう",
+    "romaji": "kinou",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "出る",
+    "furigana": "でる",
+    "romaji": "deru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "勉強",
+    "furigana": "べんきょう",
+    "romaji": "benkyou",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "取る",
+    "furigana": "とる",
+    "romaji": "toru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "誰",
+    "furigana": "だれ",
+    "romaji": "dare",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "お金",
+    "furigana": "おかね",
+    "romaji": "okane",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "男",
+    "furigana": "おとこ",
+    "romaji": "otoko",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "犬",
+    "furigana": "いぬ",
+    "romaji": "inu",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "使う",
+    "furigana": "つかう",
+    "romaji": "tsukau",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "大変",
+    "furigana": "たいへん",
+    "romaji": "taihen",
+    "categories": [
+      "adverbe",
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "待つ",
+    "furigana": "まつ",
+    "romaji": "matsu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "作る",
+    "furigana": "つくる",
+    "romaji": "tsukuru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "後ろ",
+    "furigana": "うしろ",
+    "romaji": "ushiro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "町",
+    "furigana": "まち",
+    "romaji": "machi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "駅",
+    "furigana": "えき",
+    "romaji": "eki",
+    "categories": [
+      "nom",
+      "compteur"
+    ]
+  },
+  {
+    "word": "少し",
+    "furigana": "すこし",
+    "romaji": "sukoshi",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "貴方",
+    "furigana": "あなた",
+    "romaji": "anata",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "欲しい",
+    "furigana": "ほしい",
+    "romaji": "hoshii",
+    "categories": [
+      "-i adjectif",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "行く",
+    "furigana": "いく",
+    "romaji": "iku",
+    "categories": [
+      "verbe -u",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "乗る",
+    "furigana": "のる",
+    "romaji": "noru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "大きな",
+    "furigana": "おおきな",
+    "romaji": "ookina",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "医者",
+    "furigana": "いしゃ",
+    "romaji": "isha",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "終わる",
+    "furigana": "おわる",
+    "romaji": "owaru",
+    "categories": [
+      "verbe -u",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "学生",
+    "furigana": "がくせい",
+    "romaji": "gakusei",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "長い",
+    "furigana": "ながい",
+    "romaji": "nagai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "何の",
+    "furigana": "どの",
+    "romaji": "dono",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "又",
+    "furigana": "また",
+    "romaji": "mata",
+    "categories": [
+      "adverbe",
+      "conjonction",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "国",
+    "furigana": "くに",
+    "romaji": "kuni",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "高い",
+    "furigana": "たかい",
+    "romaji": "takai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "余り",
+    "furigana": "あまり",
+    "romaji": "amari",
+    "categories": [
+      "nom",
+      "adverbe",
+      "-na adjectif",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "難しい",
+    "furigana": "むずかしい",
+    "romaji": "muzukashii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "友達",
+    "furigana": "ともだち",
+    "romaji": "tomodachi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "一つ",
+    "furigana": "ひとつ",
+    "romaji": "hitotsu",
+    "categories": [
+      "nombre",
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "本当",
+    "furigana": "ほんとう",
+    "romaji": "hontou",
+    "categories": [
+      "nom",
+      "-na adjectif",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "寝る",
+    "furigana": "ねる",
+    "romaji": "neru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "生徒",
+    "furigana": "せいと",
+    "romaji": "seito",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "忙しい",
+    "furigana": "いそがしい",
+    "romaji": "isogashii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "両親",
+    "furigana": "りょうしん",
+    "romaji": "ryoushin",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "泳ぐ",
+    "furigana": "およぐ",
+    "romaji": "oyogu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "立つ",
+    "furigana": "たつ",
+    "romaji": "tatsu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "出す",
+    "furigana": "だす",
+    "romaji": "dasu",
+    "categories": [
+      "verbe -u",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "早い",
+    "furigana": "はやい",
+    "romaji": "hayai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "楽しい",
+    "furigana": "たのしい",
+    "romaji": "tanoshii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "面白い",
+    "furigana": "おもしろい",
+    "romaji": "omoshiroi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "絵",
+    "furigana": "え",
+    "romaji": "e",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "女の子",
+    "furigana": "おんなのこ",
+    "romaji": "onnanoko",
+    "categories": [
+      "expression",
+      "nom"
+    ]
+  },
+  {
+    "word": "着る",
+    "furigana": "きる",
+    "romaji": "kiru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "上手",
+    "furigana": "じょうず",
+    "romaji": "jouzu",
+    "categories": [
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "古い",
+    "furigana": "ふるい",
+    "romaji": "furui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "強い",
+    "furigana": "つよい",
+    "romaji": "tsuyoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "全部",
+    "furigana": "ぜんぶ",
+    "romaji": "zenbu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "呼ぶ",
+    "furigana": "よぶ",
+    "romaji": "yobu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "午後",
+    "furigana": "ごご",
+    "romaji": "gogo",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "掛ける",
+    "furigana": "かける",
+    "romaji": "kakeru",
+    "categories": [
+      "verbe -ru",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "辞書",
+    "furigana": "じしょ",
+    "romaji": "jisho",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "天気",
+    "furigana": "てんき",
+    "romaji": "tenki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "体",
+    "furigana": "からだ",
+    "romaji": "karada",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大きい",
+    "furigana": "おおきい",
+    "romaji": "ookii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "昨夜",
+    "furigana": "ゆうべ",
+    "romaji": "yuube",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "質問",
+    "furigana": "しつもん",
+    "romaji": "shitsumon",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "有名",
+    "furigana": "ゆうめい",
+    "romaji": "yuumei",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "兄",
+    "furigana": "あに",
+    "romaji": "ani",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "歌う",
+    "furigana": "うたう",
+    "romaji": "utau",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "上る",
+    "furigana": "のぼる",
+    "romaji": "noboru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "服",
+    "furigana": "ふく",
+    "romaji": "fuku",
+    "categories": [
+      "nom",
+      "suffixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "鳥",
+    "furigana": "とり",
+    "romaji": "tori",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "時々",
+    "furigana": "ときどき",
+    "romaji": "tokidoki",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "妹",
+    "furigana": "いもうと",
+    "romaji": "imouto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "二つ",
+    "furigana": "ふたつ",
+    "romaji": "futatsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "頼む",
+    "furigana": "たのむ",
+    "romaji": "tanomu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "今朝",
+    "furigana": "けさ",
+    "romaji": "kesa",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "お父さん",
+    "furigana": "おとうさん",
+    "romaji": "otousan",
+    "categories": [
+      "nom",
+      "pronom"
+    ]
+  },
+  {
+    "word": "遅い",
+    "furigana": "おそい",
+    "romaji": "osoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "借りる",
+    "furigana": "かりる",
+    "romaji": "kariru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "薬",
+    "furigana": "くすり",
+    "romaji": "kusuri",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "庭",
+    "furigana": "にわ",
+    "romaji": "niwa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "外国",
+    "furigana": "がいこく",
+    "romaji": "gaikoku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "元気",
+    "furigana": "げんき",
+    "romaji": "genki",
+    "categories": [
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "小さい",
+    "furigana": "ちいさい",
+    "romaji": "chiisai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "弟",
+    "furigana": "おとうと",
+    "romaji": "otouto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "魚",
+    "furigana": "さかな",
+    "romaji": "sakana",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "今年",
+    "furigana": "ことし",
+    "romaji": "kotoshi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "お母さん",
+    "furigana": "おかあさん",
+    "romaji": "okaasan",
+    "categories": [
+      "nom",
+      "pronom"
+    ]
+  },
+  {
+    "word": "男の子",
+    "furigana": "おとこのこ",
+    "romaji": "otokonoko",
+    "categories": [
+      "expression",
+      "nom"
+    ]
+  },
+  {
+    "word": "飛ぶ",
+    "furigana": "とぶ",
+    "romaji": "tobu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "売る",
+    "furigana": "うる",
+    "romaji": "uru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "静か",
+    "furigana": "しずか",
+    "romaji": "shizuka",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "休む",
+    "furigana": "やすむ",
+    "romaji": "yasumu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "食べ物",
+    "furigana": "たべもの",
+    "romaji": "tabemono",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大切",
+    "furigana": "たいせつ",
+    "romaji": "taisetsu",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "警官",
+    "furigana": "けいかん",
+    "romaji": "keikan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "来週",
+    "furigana": "らいしゅう",
+    "romaji": "raishuu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "建物",
+    "furigana": "たてもの",
+    "romaji": "tatemono",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "暖かい",
+    "furigana": "あたたかい",
+    "romaji": "atatakai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "降りる",
+    "furigana": "おりる",
+    "romaji": "oriru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "止まる",
+    "furigana": "とまる",
+    "romaji": "tomaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "一緒",
+    "furigana": "いっしょ",
+    "romaji": "issho",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "先週",
+    "furigana": "せんしゅう",
+    "romaji": "senshuu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "白い",
+    "furigana": "しろい",
+    "romaji": "shiroi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "二",
+    "furigana": "に",
+    "romaji": "ni",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "少ない",
+    "furigana": "すくない",
+    "romaji": "sukunai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "赤い",
+    "furigana": "あかい",
+    "romaji": "akai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "洗う",
+    "furigana": "あらう",
+    "romaji": "arau",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "嫌い",
+    "furigana": "きらい",
+    "romaji": "kirai",
+    "categories": [
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "立派",
+    "furigana": "りっぱ",
+    "romaji": "rippa",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "暇",
+    "furigana": "ひま",
+    "romaji": "hima",
+    "categories": [
+      "nom",
+      "-na adjectif",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "お茶",
+    "furigana": "おちゃ",
+    "romaji": "ocha",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "広い",
+    "furigana": "ひろい",
+    "romaji": "hiroi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "去年",
+    "furigana": "きょねん",
+    "romaji": "kyonen",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "隣",
+    "furigana": "となり",
+    "romaji": "tonari",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "大好き",
+    "furigana": "だいすき",
+    "romaji": "daisuki",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "女",
+    "furigana": "おんな",
+    "romaji": "onna",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "多分",
+    "furigana": "たぶん",
+    "romaji": "tabun",
+    "categories": [
+      "adverbe",
+      "nom",
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "切る",
+    "furigana": "きる",
+    "romaji": "kiru",
+    "categories": [
+      "verbe -u",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "嫌",
+    "furigana": "いや",
+    "romaji": "iya",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "毎朝",
+    "furigana": "まいあさ",
+    "romaji": "maiasa",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "荷物",
+    "furigana": "にもつ",
+    "romaji": "nimotsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "番号",
+    "furigana": "ばんごう",
+    "romaji": "bangou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "返す",
+    "furigana": "かえす",
+    "romaji": "kaesu",
+    "categories": [
+      "verbe -u",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "来年",
+    "furigana": "らいねん",
+    "romaji": "rainen",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "明るい",
+    "furigana": "あかるい",
+    "romaji": "akarui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "近い",
+    "furigana": "ちかい",
+    "romaji": "chikai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "向こう",
+    "furigana": "むこう",
+    "romaji": "mukou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "始め",
+    "furigana": "はじめ",
+    "romaji": "hajime",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "痛い",
+    "furigana": "いたい",
+    "romaji": "itai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "秋",
+    "furigana": "あき",
+    "romaji": "aki",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "休み",
+    "furigana": "やすみ",
+    "romaji": "yasumi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "十",
+    "furigana": "じゅう",
+    "romaji": "juu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "練習",
+    "furigana": "れんしゅう",
+    "romaji": "renshuu",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "先月",
+    "furigana": "せんげつ",
+    "romaji": "sengetsu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "上着",
+    "furigana": "うわぎ",
+    "romaji": "uwagi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "結構",
+    "furigana": "けっこう",
+    "romaji": "kekkou",
+    "categories": [
+      "-na adjectif",
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "兄弟",
+    "furigana": "きょうだい",
+    "romaji": "kyoudai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "毎年",
+    "furigana": "まいとし",
+    "romaji": "maitoshi",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "来月",
+    "furigana": "らいげつ",
+    "romaji": "raigetsu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "五",
+    "furigana": "ご",
+    "romaji": "go",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "飲み物",
+    "furigana": "のみもの",
+    "romaji": "nomimono",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "牛乳",
+    "furigana": "ぎゅうにゅう",
+    "romaji": "gyuunyuu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "弱い",
+    "furigana": "よわい",
+    "romaji": "yowai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "三",
+    "furigana": "さん",
+    "romaji": "san",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "大丈夫",
+    "furigana": "だいじょうぶ",
+    "romaji": "daijoubu",
+    "categories": [
+      "-na adjectif",
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "黒い",
+    "furigana": "くろい",
+    "romaji": "kuroi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "半分",
+    "furigana": "はんぶん",
+    "romaji": "hanbun",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "皆さん",
+    "furigana": "みなさん",
+    "romaji": "minasan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "押す",
+    "furigana": "おす",
+    "romaji": "osu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "熱い",
+    "furigana": "あつい",
+    "romaji": "atsui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "三つ",
+    "furigana": "みっつ",
+    "romaji": "mittsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "果物",
+    "furigana": "くだもの",
+    "romaji": "kudamono",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "今週",
+    "furigana": "こんしゅう",
+    "romaji": "konshuu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "甘い",
+    "furigana": "あまい",
+    "romaji": "amai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "右",
+    "furigana": "みぎ",
+    "romaji": "migi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "晩",
+    "furigana": "ばん",
+    "romaji": "ban",
+    "categories": [
+      "nom",
+      "adverbe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "大勢",
+    "furigana": "おおぜい",
+    "romaji": "oozei",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "階段",
+    "furigana": "かいだん",
+    "romaji": "kaidan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "張る",
+    "furigana": "はる",
+    "romaji": "haru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "夕方",
+    "furigana": "ゆうがた",
+    "romaji": "yuugata",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "低い",
+    "furigana": "ひくい",
+    "romaji": "hikui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "左",
+    "furigana": "ひだり",
+    "romaji": "hidari",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "毎週",
+    "furigana": "まいしゅう",
+    "romaji": "maishuu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "下手",
+    "furigana": "へた",
+    "romaji": "heta",
+    "categories": [
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "千",
+    "furigana": "せん",
+    "romaji": "sen",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "渡す",
+    "furigana": "わたす",
+    "romaji": "watasu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "午前",
+    "furigana": "ごぜん",
+    "romaji": "gozen",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "便利",
+    "furigana": "べんり",
+    "romaji": "benri",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "丸い",
+    "furigana": "まるい",
+    "romaji": "marui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "今月",
+    "furigana": "こんげつ",
+    "romaji": "kongetsu",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "浴びる",
+    "furigana": "あびる",
+    "romaji": "abiru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "半",
+    "furigana": "はん",
+    "romaji": "han",
+    "categories": [
+      "préfixe",
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "洋服",
+    "furigana": "ようふく",
+    "romaji": "youfuku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "撮る",
+    "furigana": "とる",
+    "romaji": "toru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "締める",
+    "furigana": "しめる",
+    "romaji": "shimeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "文章",
+    "furigana": "ぶんしょう",
+    "romaji": "bunshou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "薄い",
+    "furigana": "うすい",
+    "romaji": "usui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "八",
+    "furigana": "はち",
+    "romaji": "hachi",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "横",
+    "furigana": "よこ",
+    "romaji": "yoko",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "四つ",
+    "furigana": "よっつ",
+    "romaji": "yottsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "六",
+    "furigana": "ろく",
+    "romaji": "roku",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "丈夫",
+    "furigana": "じょうぶ",
+    "romaji": "joubu",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "東",
+    "furigana": "ひがし",
+    "romaji": "higashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "毎晩",
+    "furigana": "まいばん",
+    "romaji": "maiban",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "晴れ",
+    "furigana": "はれ",
+    "romaji": "hare",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "五つ",
+    "furigana": "いつつ",
+    "romaji": "itsutsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "細い",
+    "furigana": "ほそい",
+    "romaji": "hosoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "廊下",
+    "furigana": "ろうか",
+    "romaji": "rouka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "太い",
+    "furigana": "ふとい",
+    "romaji": "futoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "縦",
+    "furigana": "たて",
+    "romaji": "tate",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "留学生",
+    "furigana": "りゅうがくせい",
+    "romaji": "ryuugakusei",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "七つ",
+    "furigana": "ななつ",
+    "romaji": "nanatsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "九つ",
+    "furigana": "ここのつ",
+    "romaji": "kokonotsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "一昨年",
+    "furigana": "おととし",
+    "romaji": "ototoshi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "人",
+    "furigana": "ひと",
+    "romaji": "hito",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "居る",
+    "furigana": "いる",
+    "romaji": "iru",
+    "categories": [
+      "verbe -ru",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "其れ",
+    "furigana": "それ",
+    "romaji": "sore",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "物",
+    "furigana": "もの",
+    "romaji": "mono",
+    "categories": [
+      "nom",
+      "suffixe",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "家",
+    "furigana": "いえ",
+    "romaji": "ie",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "本",
+    "furigana": "ほん",
+    "romaji": "hon",
+    "categories": [
+      "nom",
+      "préfixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "迚も",
+    "furigana": "とても",
+    "romaji": "totemo",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "会う",
+    "furigana": "あう",
+    "romaji": "au",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "好き",
+    "furigana": "すき",
+    "romaji": "suki",
+    "categories": [
+      "-na adjectif",
+      "nom"
+    ]
+  },
+  {
+    "word": "分かる",
+    "furigana": "わかる",
+    "romaji": "wakaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "此れ",
+    "furigana": "これ",
+    "romaji": "kore",
+    "categories": [
+      "pronom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "聞く",
+    "furigana": "きく",
+    "romaji": "kiku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "先",
+    "furigana": "さき",
+    "romaji": "saki",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "何時も",
+    "furigana": "いつも",
+    "romaji": "itsumo",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "書く",
+    "furigana": "かく",
+    "romaji": "kaku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "沢山",
+    "furigana": "たくさん",
+    "romaji": "takusan",
+    "categories": [
+      "nom",
+      "-na adjectif",
+      "adverbe",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "入る",
+    "furigana": "はいる",
+    "romaji": "hairu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "置く",
+    "furigana": "おく",
+    "romaji": "oku",
+    "categories": [
+      "verbe -u",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "何処",
+    "furigana": "どこ",
+    "romaji": "doko",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "住む",
+    "furigana": "すむ",
+    "romaji": "sumu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "食べる",
+    "furigana": "たべる",
+    "romaji": "taberu",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "歩く",
+    "furigana": "あるく",
+    "romaji": "aruku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "働く",
+    "furigana": "はたらく",
+    "romaji": "hataraku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "着く",
+    "furigana": "つく",
+    "romaji": "tsuku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "上",
+    "furigana": "うえ",
+    "romaji": "ue",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "悪い",
+    "furigana": "わるい",
+    "romaji": "warui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "教える",
+    "furigana": "おしえる",
+    "romaji": "oshieru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "降る",
+    "furigana": "ふる",
+    "romaji": "furu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "死ぬ",
+    "furigana": "しぬ",
+    "romaji": "shinu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "帰る",
+    "furigana": "かえる",
+    "romaji": "kaeru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "多い",
+    "furigana": "おおい",
+    "romaji": "ooi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "出かける",
+    "furigana": "でかける",
+    "romaji": "dekakeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "若い",
+    "furigana": "わかい",
+    "romaji": "wakai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "掛かる",
+    "furigana": "かかる",
+    "romaji": "kakaru",
+    "categories": [
+      "verbe -u",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "同じ",
+    "furigana": "おなじ",
+    "romaji": "onaji",
+    "categories": [
+      "adjectif pré-nominal",
+      "-na adjectif",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "起きる",
+    "furigana": "おきる",
+    "romaji": "okiru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "座る",
+    "furigana": "すわる",
+    "romaji": "suwaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "店",
+    "furigana": "みせ",
+    "romaji": "mise",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "入れる",
+    "furigana": "いれる",
+    "romaji": "ireru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "何方",
+    "furigana": "どなた",
+    "romaji": "donata",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "一寸",
+    "furigana": "ちょっと",
+    "romaji": "chotto",
+    "categories": [
+      "adverbe",
+      "expression",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "疲れる",
+    "furigana": "つかれる",
+    "romaji": "tsukareru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "開ける",
+    "furigana": "あける",
+    "romaji": "akeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "何故",
+    "furigana": "なぜ",
+    "romaji": "naze",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "一日",
+    "furigana": "いちにち",
+    "romaji": "ichinichi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "寒い",
+    "furigana": "さむい",
+    "romaji": "samui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "見せる",
+    "furigana": "みせる",
+    "romaji": "miseru",
+    "categories": [
+      "verbe -ru",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "違う",
+    "furigana": "ちがう",
+    "romaji": "chigau",
+    "categories": [
+      "verbe -u",
+      "expression"
+    ]
+  },
+  {
+    "word": "如何して",
+    "furigana": "どうして",
+    "romaji": "doushite",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "付ける",
+    "furigana": "つける",
+    "romaji": "tsukeru",
+    "categories": [
+      "verbe -ru",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "覚える",
+    "furigana": "おぼえる",
+    "romaji": "oboeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "風",
+    "furigana": "かぜ",
+    "romaji": "kaze",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "近く",
+    "furigana": "ちかく",
+    "romaji": "chikaku",
+    "categories": [
+      "nom",
+      "adverbe",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "困る",
+    "furigana": "こまる",
+    "romaji": "komaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "生まれる",
+    "furigana": "うまれる",
+    "romaji": "umareru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "丁度",
+    "furigana": "ちょうど",
+    "romaji": "choudo",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "初めて",
+    "furigana": "はじめて",
+    "romaji": "hajimete",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "始まる",
+    "furigana": "はじまる",
+    "romaji": "hajimaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "貸す",
+    "furigana": "かす",
+    "romaji": "kasu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "綺麗",
+    "furigana": "きれい",
+    "romaji": "kirei",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "幾ら",
+    "furigana": "いくら",
+    "romaji": "ikura",
+    "categories": [
+      "nom",
+      "adverbe",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "空",
+    "furigana": "そら",
+    "romaji": "sora",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "弾く",
+    "furigana": "ひく",
+    "romaji": "hiku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "暑い",
+    "furigana": "あつい",
+    "romaji": "atsui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "遊ぶ",
+    "furigana": "あそぶ",
+    "romaji": "asobu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "然し",
+    "furigana": "しかし",
+    "romaji": "shikashi",
+    "categories": [
+      "conjonction"
+    ]
+  },
+  {
+    "word": "無くす",
+    "furigana": "なくす",
+    "romaji": "nakusu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "色々",
+    "furigana": "いろいろ",
+    "romaji": "iroiro",
+    "categories": [
+      "-na adjectif",
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "渡る",
+    "furigana": "わたる",
+    "romaji": "wataru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "暗い",
+    "furigana": "くらい",
+    "romaji": "kurai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "此方",
+    "furigana": "こちら",
+    "romaji": "kochira",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "重い",
+    "furigana": "おもい",
+    "romaji": "omoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "今晩",
+    "furigana": "こんばん",
+    "romaji": "konban",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "美味しい",
+    "furigana": "おいしい",
+    "romaji": "oishii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "消す",
+    "furigana": "けす",
+    "romaji": "kesu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "易しい",
+    "furigana": "やさしい",
+    "romaji": "yasashii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "閉める",
+    "furigana": "しめる",
+    "romaji": "shimeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "安い",
+    "furigana": "やすい",
+    "romaji": "yasui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "遠い",
+    "furigana": "とおい",
+    "romaji": "tooi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "短い",
+    "furigana": "みじかい",
+    "romaji": "mijikai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "曲がる",
+    "furigana": "まがる",
+    "romaji": "magaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "消える",
+    "furigana": "きえる",
+    "romaji": "kieru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "晴れる",
+    "furigana": "はれる",
+    "romaji": "hareru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "冷たい",
+    "furigana": "つめたい",
+    "romaji": "tsumetai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "青い",
+    "furigana": "あおい",
+    "romaji": "aoi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "頁",
+    "furigana": "ページ",
+    "romaji": "peeji",
+    "categories": [
+      "nom",
+      "compteur",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "吹く",
+    "furigana": "ふく",
+    "romaji": "fuku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "奥さん",
+    "furigana": "おくさん",
+    "romaji": "okusan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "引く",
+    "furigana": "ひく",
+    "romaji": "hiku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "段々",
+    "furigana": "だんだん",
+    "romaji": "dandan",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "習う",
+    "furigana": "ならう",
+    "romaji": "narau",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "彼処",
+    "furigana": "あそこ",
+    "romaji": "asoko",
+    "categories": [
+      "pronom",
+      "nom"
+    ]
+  },
+  {
+    "word": "勤める",
+    "furigana": "つとめる",
+    "romaji": "tsutomeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "狭い",
+    "furigana": "せまい",
+    "romaji": "semai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "軽い",
+    "furigana": "かるい",
+    "romaji": "karui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "脱ぐ",
+    "furigana": "ぬぐ",
+    "romaji": "nugu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "万",
+    "furigana": "まん",
+    "romaji": "man",
+    "categories": [
+      "nombre",
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "並ぶ",
+    "furigana": "ならぶ",
+    "romaji": "narabu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "煩い",
+    "furigana": "うるさい",
+    "romaji": "urusai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "吸う",
+    "furigana": "すう",
+    "romaji": "suu",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "閉まる",
+    "furigana": "しまる",
+    "romaji": "shimaru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "詰らない",
+    "furigana": "つまらない",
+    "romaji": "tsumaranai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "咲く",
+    "furigana": "さく",
+    "romaji": "saku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "真っ直ぐ",
+    "furigana": "まっすぐ",
+    "romaji": "massugu",
+    "categories": [
+      "-na adjectif",
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "一",
+    "furigana": "いち",
+    "romaji": "ichi",
+    "categories": [
+      "nombre",
+      "préfixe",
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "お祖母さん",
+    "furigana": "おばあさん",
+    "romaji": "obaasan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "其方",
+    "furigana": "そちら",
+    "romaji": "sochira",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "涼しい",
+    "furigana": "すずしい",
+    "romaji": "suzushii",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "厚い",
+    "furigana": "あつい",
+    "romaji": "atsui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "お兄さん",
+    "furigana": "おにいさん",
+    "romaji": "oniisan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "お姉さん",
+    "furigana": "おねえさん",
+    "romaji": "oneesan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "並べる",
+    "furigana": "ならべる",
+    "romaji": "naraberu",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "汚い",
+    "furigana": "きたない",
+    "romaji": "kitanai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "危ない",
+    "furigana": "あぶない",
+    "romaji": "abunai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "お腹",
+    "furigana": "おなか",
+    "romaji": "onaka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "不味い",
+    "furigana": "まずい",
+    "romaji": "mazui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "曇る",
+    "furigana": "くもる",
+    "romaji": "kumoru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "ご飯",
+    "furigana": "ごはん",
+    "romaji": "gohan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "磨く",
+    "furigana": "みがく",
+    "romaji": "migaku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "黄色い",
+    "furigana": "きいろい",
+    "romaji": "kiiroi",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "お菓子",
+    "furigana": "おかし",
+    "romaji": "okashi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "賑やか",
+    "furigana": "にぎやか",
+    "romaji": "nigiyaka",
+    "categories": [
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "鳴く",
+    "furigana": "なく",
+    "romaji": "naku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "夕飯",
+    "furigana": "ゆうはん",
+    "romaji": "yuuhan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "葉書",
+    "furigana": "はがき",
+    "romaji": "hagaki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "Ｙシャツ",
+    "furigana": "ワイシャツ",
+    "romaji": "waishatsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "六つ",
+    "furigana": "むっつ",
+    "romaji": "muttsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "お巡りさん",
+    "furigana": "おまわりさん",
+    "romaji": "omawarisan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "お手洗い",
+    "furigana": "おてあらい",
+    "romaji": "otearai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "零",
+    "furigana": "れい",
+    "romaji": "rei",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "差す",
+    "furigana": "さす",
+    "romaji": "sasu",
+    "categories": [
+      "verbe -u",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "２０日",
+    "furigana": "はつか",
+    "romaji": "hatsuka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "粁",
+    "furigana": "キロメートル",
+    "romaji": "kiromeetoru",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "八つ",
+    "furigana": "やっつ",
+    "romaji": "yattsu",
+    "categories": [
+      "nombre",
+      "nom"
+    ]
+  },
+  {
+    "word": "再来年",
+    "furigana": "さらいねん",
+    "romaji": "sarainen",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "燐寸",
+    "furigana": "マッチ",
+    "romaji": "matchi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "良く",
+    "furigana": "よく",
+    "romaji": "yoku",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "其処",
+    "furigana": "そこ",
+    "romaji": "soko",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "小さな",
+    "furigana": "ちいさな",
+    "romaji": "chiisana",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "答える",
+    "furigana": "こたえる",
+    "romaji": "kotaeru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "もう一度",
+    "furigana": "もういちど",
+    "romaji": "mouichido",
+    "categories": [
+      "expression",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "要る",
+    "furigana": "いる",
+    "romaji": "iru",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "お風呂",
+    "furigana": "おふろ",
+    "romaji": "ofuro",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "背",
+    "furigana": "せ",
+    "romaji": "se",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "朝ごはん",
+    "furigana": "あさごはん",
+    "romaji": "asagohan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "お弁当",
+    "furigana": "おべんとう",
+    "romaji": "obentou",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "晩御飯",
+    "furigana": "ばんごはん",
+    "romaji": "bangohan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "昼ご飯",
+    "furigana": "ひるごはん",
+    "romaji": "hirugohan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "でも",
+    "furigana": "でも",
+    "romaji": "demo",
+    "categories": [
+      "conjonction",
+      "particule",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "等",
+    "furigana": "など",
+    "romaji": "nado",
+    "categories": [
+      "particule"
+    ]
+  },
+  {
+    "word": "クラス",
+    "furigana": "クラス",
+    "romaji": "kurasu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "プール",
+    "furigana": "プール",
+    "romaji": "puuru",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "中",
+    "furigana": "なか",
+    "romaji": "naka",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "テレビ",
+    "furigana": "テレビ",
+    "romaji": "terebi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "珈琲",
+    "furigana": "コーヒー",
+    "romaji": "koohii",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ホテル",
+    "furigana": "ホテル",
+    "romaji": "hoteru",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ニュース",
+    "furigana": "ニュース",
+    "romaji": "nyuusu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "テーブル",
+    "furigana": "テーブル",
+    "romaji": "teeburu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "カメラ",
+    "furigana": "カメラ",
+    "romaji": "kamera",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "タクシー",
+    "furigana": "タクシー",
+    "romaji": "takushii",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "スポーツ",
+    "furigana": "スポーツ",
+    "romaji": "supootsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ラジオ",
+    "furigana": "ラジオ",
+    "romaji": "rajio",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ペン",
+    "furigana": "ペン",
+    "romaji": "pen",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "レストラン",
+    "furigana": "レストラン",
+    "romaji": "resutoran",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "テスト",
+    "furigana": "テスト",
+    "romaji": "tesuto",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "ベッド",
+    "furigana": "ベッド",
+    "romaji": "beddo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ナイフ",
+    "furigana": "ナイフ",
+    "romaji": "naifu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "シャツ",
+    "furigana": "シャツ",
+    "romaji": "shatsu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ネクタイ",
+    "furigana": "ネクタイ",
+    "romaji": "nekutai",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ギター",
+    "furigana": "ギター",
+    "romaji": "gitaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "米",
+    "furigana": "メートル",
+    "romaji": "meetoru",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "セーター",
+    "furigana": "セーター",
+    "romaji": "seetaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "アパート",
+    "furigana": "アパート",
+    "romaji": "apaato",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ポケット",
+    "furigana": "ポケット",
+    "romaji": "poketto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "バター",
+    "furigana": "バター",
+    "romaji": "bataa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "キロ",
+    "furigana": "キロ",
+    "romaji": "kiro",
+    "categories": [
+      "préfixe",
+      "nom"
+    ]
+  },
+  {
+    "word": "スカート",
+    "furigana": "スカート",
+    "romaji": "sukaato",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "レコード",
+    "furigana": "レコード",
+    "romaji": "rekoodo",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "エレベーター",
+    "furigana": "エレベーター",
+    "romaji": "erebeetaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "洋袴",
+    "furigana": "ズボン",
+    "romaji": "zubon",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ポスト",
+    "furigana": "ポスト",
+    "romaji": "posuto",
+    "categories": [
+      "nom",
+      "verbe -suru",
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "コピー",
+    "furigana": "コピー",
+    "romaji": "kopii",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "シャワー",
+    "furigana": "シャワー",
+    "romaji": "shawaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ハンカチ",
+    "furigana": "ハンカチ",
+    "romaji": "hankachi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "一昨日",
+    "furigana": "おととい",
+    "romaji": "ototoi",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "テープ",
+    "furigana": "テープ",
+    "romaji": "teepu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ストーブ",
+    "furigana": "ストーブ",
+    "romaji": "sutoobu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "カップ",
+    "furigana": "カップ",
+    "romaji": "kappu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ボールペン",
+    "furigana": "ボールペン",
+    "romaji": "boorupen",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "スプーン",
+    "furigana": "スプーン",
+    "romaji": "supuun",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "スリッパ",
+    "furigana": "スリッパ",
+    "romaji": "surippa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "醤油",
+    "furigana": "しょうゆ",
+    "romaji": "shouyu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "はい",
+    "furigana": "はい",
+    "romaji": "hai",
+    "categories": []
+  },
+  {
+    "word": "ペット",
+    "furigana": "ペット",
+    "romaji": "petto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "テープレコーダー",
+    "furigana": "テープレコーダー",
+    "romaji": "teepurekoodaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "為る",
+    "furigana": "する",
+    "romaji": "suru",
+    "categories": [
+      "verbe -suru",
+      "suffixe",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "彼",
+    "furigana": "あれ",
+    "romaji": "are",
+    "categories": [
+      "pronom",
+      "nom"
+    ]
+  },
+  {
+    "word": "１日",
+    "furigana": "ついたち",
+    "romaji": "tsuitachi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "３日",
+    "furigana": "みっか",
+    "romaji": "mikka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "５日",
+    "furigana": "いつか",
+    "romaji": "itsuka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "２日",
+    "furigana": "ふつか",
+    "romaji": "futsuka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "１０日",
+    "furigana": "とおか",
+    "romaji": "tooka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "６日",
+    "furigana": "むいか",
+    "romaji": "muika",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "８日",
+    "furigana": "ようか",
+    "romaji": "youka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "９日",
+    "furigana": "ここのか",
+    "romaji": "kokonoka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "来る",
+    "furigana": "くる",
+    "romaji": "kuru",
+    "categories": [
+      "verbe -kuru",
+      "auxiliaire"
+    ]
+  },
+  {
+    "word": "後",
+    "furigana": "あと",
+    "romaji": "ato",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "一人",
+    "furigana": "ひとり",
+    "romaji": "hitori",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "二人",
+    "furigana": "ふたり",
+    "romaji": "futari",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "側",
+    "furigana": "そば",
+    "romaji": "soba",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "辛い",
+    "furigana": "からい",
+    "romaji": "karai",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "門",
+    "furigana": "もん",
+    "romaji": "mon",
+    "categories": [
+      "nom",
+      "suffixe",
+      "compteur"
+    ]
+  },
+  {
+    "word": "角",
+    "furigana": "かど",
+    "romaji": "kado",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "毎月",
+    "furigana": "まいつき",
+    "romaji": "maitsuki",
+    "categories": [
+      "adverbe",
+      "nom"
+    ]
+  },
+  {
+    "word": "七",
+    "furigana": "しち",
+    "romaji": "shichi",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "伯母さん",
+    "furigana": "おばさん",
+    "romaji": "obasan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "四",
+    "furigana": "し",
+    "romaji": "shi",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "お酒",
+    "furigana": "おさけ",
+    "romaji": "osake",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "入り口",
+    "furigana": "いりぐち",
+    "romaji": "iriguchi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "出口",
+    "furigana": "でぐち",
+    "romaji": "deguchi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "お皿",
+    "furigana": "おさら",
+    "romaji": "osara",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "此処",
+    "furigana": "ここ",
+    "romaji": "koko",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "前",
+    "furigana": "まえ",
+    "romaji": "mae",
+    "categories": [
+      "nom",
+      "adverbe",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "もう",
+    "furigana": "もう",
+    "romaji": "mou",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "如何",
+    "furigana": "どう",
+    "romaji": "dou",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "方",
+    "furigana": "かた",
+    "romaji": "kata",
+    "categories": [
+      "nom",
+      "suffixe"
+    ]
+  },
+  {
+    "word": "未だ",
+    "furigana": "まだ",
+    "romaji": "mada",
+    "categories": [
+      "adverbe",
+      "-na adjectif"
+    ]
+  },
+  {
+    "word": "もっと",
+    "furigana": "もっと",
+    "romaji": "motto",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "何時",
+    "furigana": "いつ",
+    "romaji": "itsu",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "パーティー",
+    "furigana": "パーティー",
+    "romaji": "paatii",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "他",
+    "furigana": "ほか",
+    "romaji": "hoka",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "次",
+    "furigana": "つぎ",
+    "romaji": "tsugi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ドア",
+    "furigana": "ドア",
+    "romaji": "doa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "何方",
+    "furigana": "どちら",
+    "romaji": "dochira",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "誰か",
+    "furigana": "だれか",
+    "romaji": "dareka",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "開く",
+    "furigana": "あく",
+    "romaji": "aku",
+    "categories": [
+      "verbe -u"
+    ]
+  },
+  {
+    "word": "どうぞ",
+    "furigana": "どうぞ",
+    "romaji": "douzo",
+    "categories": [
+      "adverbe",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "こんな",
+    "furigana": "こんな",
+    "romaji": "konna",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "下",
+    "furigana": "した",
+    "romaji": "shita",
+    "categories": [
+      "nom",
+      "préfixe"
+    ]
+  },
+  {
+    "word": "而して",
+    "furigana": "そして",
+    "romaji": "soshite",
+    "categories": [
+      "conjonction"
+    ]
+  },
+  {
+    "word": "ゆっくり",
+    "furigana": "ゆっくり",
+    "romaji": "yukkuri",
+    "categories": [
+      "adverbe",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "さあ",
+    "furigana": "さあ",
+    "romaji": "saa",
+    "categories": []
+  },
+  {
+    "word": "どうも",
+    "furigana": "どうも",
+    "romaji": "doumo",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "じゃ",
+    "furigana": "じゃ",
+    "romaji": "ja",
+    "categories": [
+      "conjonction"
+    ]
+  },
+  {
+    "word": "それから",
+    "furigana": "それから",
+    "romaji": "sorekara",
+    "categories": [
+      "expression"
+    ]
+  },
+  {
+    "word": "ええ",
+    "furigana": "ええ",
+    "romaji": "ee",
+    "categories": [
+      "adjectif pré-nominal"
+    ]
+  },
+  {
+    "word": "ノート",
+    "furigana": "ノート",
+    "romaji": "nooto",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  },
+  {
+    "word": "釦",
+    "furigana": "ボタン",
+    "romaji": "botan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "デパート",
+    "furigana": "デパート",
+    "romaji": "depaato",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "トイレ",
+    "furigana": "トイレ",
+    "romaji": "toire",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "それでは",
+    "furigana": "それでは",
+    "romaji": "soredeha",
+    "categories": [
+      "conjonction",
+      "expression"
+    ]
+  },
+  {
+    "word": "明後日",
+    "furigana": "あさって",
+    "romaji": "asatte",
+    "categories": [
+      "nom",
+      "adverbe"
+    ]
+  },
+  {
+    "word": "何れ",
+    "furigana": "どれ",
+    "romaji": "dore",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "２０歳",
+    "furigana": "はたち",
+    "romaji": "hatachi",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "彼方",
+    "furigana": "あちら",
+    "romaji": "achira",
+    "categories": [
+      "pronom"
+    ]
+  },
+  {
+    "word": "では",
+    "furigana": "では",
+    "romaji": "deha",
+    "categories": [
+      "conjonction",
+      "expression"
+    ]
+  },
+  {
+    "word": "フィルム",
+    "furigana": "フィルム",
+    "romaji": "firumu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "温い",
+    "furigana": "ぬるい",
+    "romaji": "nurui",
+    "categories": [
+      "-i adjectif"
+    ]
+  },
+  {
+    "word": "４日",
+    "furigana": "よっか",
+    "romaji": "yokka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "カレンダー",
+    "furigana": "カレンダー",
+    "romaji": "karendaa",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "７日",
+    "furigana": "なのか",
+    "romaji": "nanoka",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "然うして",
+    "furigana": "そうして",
+    "romaji": "soushite",
+    "categories": [
+      "conjonction"
+    ]
+  },
+  {
+    "word": "瓦",
+    "furigana": "グラム",
+    "romaji": "guramu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "瓩",
+    "furigana": "キログラム",
+    "romaji": "kiroguramu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "直ぐに",
+    "furigana": "すぐに",
+    "romaji": "suguni",
+    "categories": [
+      "adverbe"
+    ]
+  },
+  {
+    "word": "一月",
+    "furigana": "ひとつき",
+    "romaji": "hitotsuki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "あの",
+    "furigana": "あの",
+    "romaji": "ano",
+    "categories": []
+  },
+  {
+    "word": "忘れる",
+    "furigana": "わすれる",
+    "romaji": "wasureru",
+    "categories": [
+      "verbe -ru"
+    ]
+  },
+  {
+    "word": "カレー",
+    "furigana": "カレー",
+    "romaji": "karee",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "字引",
+    "furigana": "じびき",
+    "romaji": "jibiki",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "パン",
+    "furigana": "パン",
+    "romaji": "pan",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "バス",
+    "furigana": "バス",
+    "romaji": "basu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "いいえ",
+    "furigana": "いいえ",
+    "romaji": "iie",
+    "categories": []
+  },
+  {
+    "word": "三",
+    "furigana": "サン",
+    "romaji": "san",
+    "categories": [
+      "nombre"
+    ]
+  },
+  {
+    "word": "コート",
+    "furigana": "コート",
+    "romaji": "kooto",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "洋杯",
+    "furigana": "コップ",
+    "romaji": "koppu",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "フォーク",
+    "furigana": "フォーク",
+    "romaji": "fooku",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "ラジカセ",
+    "furigana": "ラジカセ",
+    "romaji": "rajikase",
+    "categories": [
+      "nom"
+    ]
+  },
+  {
+    "word": "マッチ",
+    "furigana": "マッチ",
+    "romaji": "matchi",
+    "categories": [
+      "nom",
+      "verbe -suru"
+    ]
+  }
 ]

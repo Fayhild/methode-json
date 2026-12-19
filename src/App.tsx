@@ -11,6 +11,7 @@ import {
   GitHubApiError,
   loadAndSyncWorkspace,
   pushModifiedFiles,
+  serializeWorkFileContent,
   type PendingFileUpdate,
 } from './services/github';
 import type {
@@ -24,6 +25,7 @@ import type {
   VocabDataSnapshot,
   WorkFileState,
 } from './types';
+import { buildCategoryFamilyGroups } from './utils/categories';
 import {
   buildAiPrompt,
   buildJishoUrl,
@@ -32,14 +34,18 @@ import {
 } from './utils/japanese';
 import {
   adjustWordStars,
+  buildGlobalWordMetadataMap,
+  buildWordMetadataMap,
   cloneSnapshot,
   computeDirtyState,
   computeDisplayedWords,
+  countCountableWords,
   createDefaultFilterState,
   findNextBookmarkIndex,
   generateShuffleRanks,
   markWordAsKnown,
   restoreKnownWord,
+  restoreKnownWords,
   toggleWordBookmark,
 } from './utils/vocabState';
 
@@ -96,6 +102,10 @@ export function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [filter, setFilter] = useState<FilterState>(() =>
     createDefaultFilterState(),
+  );
+  // Coupled furigana + romaji visibility (hidden by default; zero spoiler)
+  const [revealedWords, setRevealedWords] = useState<Set<string>>(
+    () => new Set(),
   );
 
   // Save / Reload / Modal / Toast state
@@ -168,6 +178,7 @@ export function App() {
         return first ? { kind: 'list', filename: first.filename } : { kind: 'known' };
       });
       setActiveIndex(0);
+      setRevealedWords(new Set());
     },
     [],
   );
@@ -244,25 +255,92 @@ export function App() {
     setSyncError(null);
     setConnectError(null);
     setFilter(createDefaultFilterState());
+    setRevealedWords(new Set());
   }, [dirtyState.hasUnsavedChanges]);
+
+  // Global & active deck metadata maps
+  const globalMetaByWord = useMemo(
+    () => buildGlobalWordMetadataMap(sources, workFilesMeta),
+    [sources, workFilesMeta],
+  );
 
   // Active list words & displayed items
   const activeFilename =
     activeTab.kind === 'list' ? activeTab.filename : null;
+  const activeSource = useMemo(
+    () =>
+      activeFilename
+        ? sources.find((s) => s.filename === activeFilename)
+        : undefined,
+    [activeFilename, sources],
+  );
+  const activeWorkMeta = useMemo(
+    () =>
+      activeFilename
+        ? workFilesMeta.find((w) => w.filename === activeFilename)
+        : undefined,
+    [activeFilename, workFilesMeta],
+  );
+  const activeDeckLabel = activeWorkMeta?.label ?? activeSource?.label ?? activeFilename ?? undefined;
+
+  const activeMetaByWord = useMemo(
+    () => buildWordMetadataMap(activeSource, activeWorkMeta),
+    [activeSource, activeWorkMeta],
+  );
+
   const activeRawWords = useMemo(() => {
     if (!activeFilename) return [];
     return snapshot.workFiles[activeFilename] ?? [];
   }, [activeFilename, snapshot.workFiles]);
+
+  const totalCountableInList = useMemo(
+    () => countCountableWords(activeRawWords, activeMetaByWord),
+    [activeRawWords, activeMetaByWord],
+  );
+
+  const categoryFamilies = useMemo(
+    () => buildCategoryFamilyGroups(activeRawWords, activeMetaByWord),
+    [activeRawWords, activeMetaByWord],
+  );
 
   const activeBookmarks = useMemo(() => {
     if (!activeFilename) return [];
     return snapshot.bookmarks[activeFilename] ?? [];
   }, [activeFilename, snapshot.bookmarks]);
 
-  const { items: displayedItems, totalMatchingBeforeBatch } = useMemo(
-    () => computeDisplayedWords(activeRawWords, activeBookmarks, filter),
-    [activeRawWords, activeBookmarks, filter],
+  const {
+    items: displayedItems,
+    totalMatchingBeforeBatch,
+    totalMatchingRaw,
+    displayedCountableCount,
+    currentPage,
+    totalPages,
+    rangeStart,
+  } = useMemo(
+    () =>
+      computeDisplayedWords(
+        activeRawWords,
+        activeBookmarks,
+        filter,
+        activeMetaByWord,
+      ),
+    [activeRawWords, activeBookmarks, filter, activeMetaByWord],
   );
+
+  const revealableDisplayedWords = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of displayedItems) {
+      if (item.furigana || item.romaji) {
+        set.add(item.base);
+      }
+    }
+    return [...set];
+  }, [displayedItems]);
+
+  const hasRevealableReadings = revealableDisplayedWords.length > 0;
+  const allReadingsRevealed =
+    hasRevealableReadings &&
+    revealableDisplayedWords.every((w) => revealedWords.has(w));
 
   // Keep activeIndex clamped within displayedItems
   const safeActiveIndex =
@@ -294,17 +372,19 @@ export function App() {
       return;
     }
 
-    const indentByFile = new Map(
-      workFilesMeta.map((wf) => [wf.filename, wf.indent]),
+    const workMetaByFile = new Map(
+      workFilesMeta.map((wf) => [wf.filename, wf]),
     );
+    const sourceByFile = new Map(sources.map((s) => [s.filename, s]));
     const updates: PendingFileUpdate[] = [];
 
     for (const filename of dirtyState.dirtyWorkFiles) {
       const words = snapshot.workFiles[filename] ?? [];
-      const indent = indentByFile.get(filename) ?? 2;
+      const meta = workMetaByFile.get(filename);
+      const src = sourceByFile.get(filename);
       updates.push({
         path: `work/${filename}`,
-        content: serializeJsonArray(words, indent),
+        content: serializeWorkFileContent(words, meta, src?.entries),
         message: `vocab: update work/${filename}`,
       });
     }
@@ -349,6 +429,7 @@ export function App() {
     saving,
     dirtyState,
     workFilesMeta,
+    sources,
     snapshot,
     showToast,
   ]);
@@ -367,7 +448,7 @@ export function App() {
   const handleCopyAiPrompt = useCallback(
     (baseWord: string, index?: number) => {
       if (index !== undefined) setActiveIndex(index);
-      const prompt = buildAiPrompt(baseWord);
+      const prompt = buildAiPrompt(baseWord, activeDeckLabel);
       void copyTextToClipboard(prompt).then((ok) => {
         showToast(
           ok
@@ -377,8 +458,34 @@ export function App() {
         );
       });
     },
-    [showToast],
+    [activeDeckLabel, showToast],
   );
+
+  const handleToggleReading = useCallback((baseWord: string, index?: number) => {
+    if (index !== undefined) setActiveIndex(index);
+    setRevealedWords((prev) => {
+      const next = new Set(prev);
+      if (next.has(baseWord)) {
+        next.delete(baseWord);
+      } else {
+        next.add(baseWord);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleAllReadings = useCallback(() => {
+    if (!hasRevealableReadings) return;
+    setRevealedWords((prev) => {
+      const next = new Set(prev);
+      if (allReadingsRevealed) {
+        for (const w of revealableDisplayedWords) next.delete(w);
+      } else {
+        for (const w of revealableDisplayedWords) next.add(w);
+      }
+      return next;
+    });
+  }, [hasRevealableReadings, allReadingsRevealed, revealableDisplayedWords]);
 
   const handleAdjustStars = useCallback(
     (item: DisplayedWord, delta: 1 | -1, index?: number) => {
@@ -433,24 +540,79 @@ export function App() {
     [snapshot, sources, pushSnapshot, showToast],
   );
 
+  const handleRestoreDeck = useCallback(
+    (words: string[], deckLabel: string) => {
+      if (words.length === 0) return;
+      const { next, removedCount, restoredFiles } = restoreKnownWords(
+        snapshot,
+        words,
+        sources,
+      );
+      if (removedCount === 0 && restoredFiles.length === 0) return;
+      pushSnapshot(next);
+      if (restoredFiles.length > 0) {
+        showToast(
+          `${removedCount} mot${removedCount > 1 ? 's' : ''} de ${deckLabel} restauré${removedCount > 1 ? 's' : ''} (Ctrl+Z pour annuler)`,
+          'success',
+        );
+      } else {
+        showToast(
+          `${removedCount} mot${removedCount > 1 ? 's' : ''} retiré${removedCount > 1 ? 's' : ''} de known.json`,
+          'info',
+        );
+      }
+    },
+    [snapshot, sources, pushSnapshot, showToast],
+  );
+
+  const handleRestoreAllKnown = useCallback(() => {
+    if (snapshot.known.length === 0) return;
+    const { next, removedCount } = restoreKnownWords(
+      snapshot,
+      snapshot.known,
+      sources,
+    );
+    if (removedCount === 0) return;
+    pushSnapshot(next);
+    showToast(
+      `Tous les mots connus (${removedCount}) ont été restaurés (Ctrl+Z pour annuler)`,
+      'success',
+    );
+  }, [snapshot, sources, pushSnapshot, showToast]);
+
   const handleSelectTab = useCallback(
     (tab: ActiveTab) => {
       setActiveTab(tab);
       setActiveIndex(0);
-      if (tab.kind === 'list' && filter.shuffle) {
-        const len = snapshot.workFiles[tab.filename]?.length ?? 0;
-        setFilter((prev) => ({
-          ...prev,
-          shuffleOrder: generateShuffleRanks(len),
-        }));
-      }
+      setRevealedWords(new Set());
+      setFilter((prev) => ({
+        ...prev,
+        category: 'all',
+        batchPage: 1,
+        shuffleOrder:
+          tab.kind === 'list' && prev.shuffle
+            ? generateShuffleRanks(snapshot.workFiles[tab.filename]?.length ?? 0)
+            : prev.shuffleOrder,
+      }));
     },
-    [filter.shuffle, snapshot.workFiles],
+    [snapshot.workFiles],
   );
 
   const handleUpdateFilter = useCallback((patch: Partial<FilterState>) => {
-    setFilter((prev) => ({ ...prev, ...patch }));
+    setFilter((prev) => ({
+      ...prev,
+      ...patch,
+      batchPage: patch.batchPage ?? 1,
+    }));
     setActiveIndex(0);
+  }, []);
+
+  const handleChangePage = useCallback((page: number) => {
+    setFilter((prev) => ({ ...prev, batchPage: page }));
+    setActiveIndex(0);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, []);
 
   const handleToggleShuffle = useCallback(() => {
@@ -459,6 +621,7 @@ export function App() {
       return {
         ...prev,
         shuffle: nextShuffle,
+        batchPage: 1,
         shuffleOrder: nextShuffle
           ? generateShuffleRanks(activeRawWords.length)
           : prev.shuffleOrder,
@@ -471,6 +634,7 @@ export function App() {
     setFilter((prev) => ({
       ...prev,
       shuffle: true,
+      batchPage: 1,
       shuffleOrder: generateShuffleRanks(activeRawWords.length),
     }));
     setActiveIndex(0);
@@ -632,11 +796,22 @@ export function App() {
 
   const wordCountsByFile = useMemo(() => {
     const counts: Record<string, number> = {};
+    const sourceByFile = new Map(sources.map((s) => [s.filename, s]));
+    const workMetaByFile = new Map(workFilesMeta.map((w) => [w.filename, w]));
     for (const [k, list] of Object.entries(snapshot.workFiles)) {
-      counts[k] = list.length;
+      const metaMap = buildWordMetadataMap(
+        sourceByFile.get(k),
+        workMetaByFile.get(k),
+      );
+      counts[k] = countCountableWords(list, metaMap);
     }
     return counts;
-  }, [snapshot.workFiles]);
+  }, [snapshot.workFiles, sources, workFilesMeta]);
+
+  const countableKnownCount = useMemo(
+    () => countCountableWords(snapshot.known, globalMetaByWord),
+    [snapshot.known, globalMetaByWord],
+  );
 
   if (!session) {
     return (
@@ -654,7 +829,7 @@ export function App() {
         repoSlug={`${session.owner}/${session.repo}`}
         workFiles={workFilesMeta}
         wordCountsByFile={wordCountsByFile}
-        knownCount={snapshot.known.length}
+        knownCount={countableKnownCount}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         dirtyState={dirtyState}
@@ -689,21 +864,29 @@ export function App() {
       ) : activeTab.kind === 'known' ? (
         <KnownView
           knownWords={snapshot.known}
+          sources={sources}
+          metaByWord={globalMetaByWord}
           onRestore={handleRestoreKnown}
+          onRestoreDeck={handleRestoreDeck}
+          onRestoreAll={handleRestoreAllKnown}
           onOpenJisho={(w) => handleOpenJisho(w)}
         />
       ) : (
         <>
           <FilterToolbar
             filter={filter}
-            displayedCount={displayedItems.length}
+            displayedCount={displayedCountableCount}
             totalMatchingBeforeBatch={totalMatchingBeforeBatch}
-            totalInList={activeRawWords.length}
+            totalInList={totalCountableInList}
+            categoryFamilies={categoryFamilies}
+            hasRevealableReadings={hasRevealableReadings}
+            allReadingsRevealed={allReadingsRevealed}
             searchInputRef={searchInputRef}
             onUpdateFilter={handleUpdateFilter}
             onToggleShuffle={handleToggleShuffle}
             onReshuffle={handleReshuffle}
             onResetFilters={handleResetFilters}
+            onToggleAllReadings={handleToggleAllReadings}
           />
 
           <main>
@@ -711,6 +894,13 @@ export function App() {
               <WordList
                 items={displayedItems}
                 activeIndex={safeActiveIndex}
+                rangeStart={rangeStart}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalMatchingRaw={totalMatchingRaw}
+                revealedWords={revealedWords}
+                onChangePage={handleChangePage}
+                onToggleReading={handleToggleReading}
                 onSelectIndex={setActiveIndex}
                 onOpenJisho={handleOpenJisho}
                 onCopyAiPrompt={handleCopyAiPrompt}
@@ -722,6 +912,13 @@ export function App() {
               <FocusView
                 items={displayedItems}
                 activeIndex={safeActiveIndex}
+                rangeStart={rangeStart}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalMatchingRaw={totalMatchingRaw}
+                revealedWords={revealedWords}
+                onChangePage={handleChangePage}
+                onToggleReading={handleToggleReading}
                 onSelectIndex={setActiveIndex}
                 onOpenJisho={handleOpenJisho}
                 onCopyAiPrompt={handleCopyAiPrompt}

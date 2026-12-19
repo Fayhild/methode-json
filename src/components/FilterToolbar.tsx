@@ -2,6 +2,8 @@ import { useState, type RefObject } from 'react';
 import {
   ChevronDown,
   ChevronUp,
+  Eye,
+  EyeOff,
   RotateCcw,
   Search,
   Shuffle,
@@ -10,22 +12,28 @@ import {
 } from 'lucide-react';
 import type {
   BatchLimit,
+  CategoryFilter,
   FilterState,
   ScriptFilter,
   SortOrder,
   StatusFilter,
 } from '../types';
+import type { CategoryFamilyGroup } from '../utils/categories';
 
 interface FilterToolbarProps {
   filter: FilterState;
   displayedCount: number;
   totalMatchingBeforeBatch: number;
   totalInList: number;
+  categoryFamilies: CategoryFamilyGroup[];
+  hasRevealableReadings: boolean;
+  allReadingsRevealed: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
   onUpdateFilter: (patch: Partial<FilterState>) => void;
   onToggleShuffle: () => void;
   onReshuffle: () => void;
   onResetFilters: () => void;
+  onToggleAllReadings: () => void;
 }
 
 export function FilterToolbar({
@@ -33,11 +41,15 @@ export function FilterToolbar({
   displayedCount,
   totalMatchingBeforeBatch,
   totalInList,
+  categoryFamilies,
+  hasRevealableReadings,
+  allReadingsRevealed,
   searchInputRef,
   onUpdateFilter,
   onToggleShuffle,
   onReshuffle,
   onResetFilters,
+  onToggleAllReadings,
 }: FilterToolbarProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
@@ -47,6 +59,7 @@ export function FilterToolbar({
     filter.sort !== 'original' ||
     filter.script !== 'all' ||
     filter.status !== 'all' ||
+    filter.category !== 'all' ||
     filter.batchLimit !== 'all';
 
   return (
@@ -64,8 +77,8 @@ export function FilterToolbar({
               type="text"
               value={filter.search}
               onChange={(e) => onUpdateFilter({ search: e.target.value })}
-              placeholder="Rechercher un mot..."
-              aria-label="Rechercher un mot"
+              placeholder="Rechercher un mot, furigana ou romaji..."
+              aria-label="Rechercher un mot, furigana ou romaji"
               className="font-jp min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] py-1.5 pl-8 pr-8 text-sm text-[#e4e4e4] placeholder-[#6e6e6e] focus:border-[#007acc] focus:outline-none sm:min-h-[34px]"
             />
             {filter.search && (
@@ -199,6 +212,58 @@ export function FilterToolbar({
             </select>
           </label>
 
+          {/* Category Family Filter */}
+          {categoryFamilies.length > 0 && (
+            <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+              <span className="shrink-0">Catégorie :</span>
+              <select
+                value={filter.category}
+                onChange={(e) =>
+                  onUpdateFilter({ category: e.target.value as CategoryFilter })
+                }
+                aria-label="Catégorie"
+                className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
+              >
+                <option value="all">Toutes</option>
+                {categoryFamilies.map((family) => {
+                  if (family.id === 'uncategorized') {
+                    return (
+                      <option key={family.id} value={family.allValue}>
+                        {family.label} ({family.count})
+                      </option>
+                    );
+                  }
+                  const hasSingleSameNameSub =
+                    family.subcategories.length === 1 &&
+                    family.subcategories[0]?.label.toLowerCase() ===
+                      family.label.toLowerCase().replace(/s$/, '');
+                  if (
+                    family.subcategories.length === 0 ||
+                    hasSingleSameNameSub
+                  ) {
+                    return (
+                      <option key={family.id} value={family.allValue}>
+                        {family.label} ({family.count})
+                      </option>
+                    );
+                  }
+                  return (
+                    <optgroup key={family.id} label={family.label}>
+                      <option value={family.allValue}>
+                        {family.allLabel} ({family.count})
+                      </option>
+                      {family.subcategories.map((sub) => (
+                        <option key={sub.value} value={sub.value}>
+                          ↳ {sub.label} ({sub.count})
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
+            </label>
+          )}
+
           {/* Batch Selector */}
           <label className="flex items-center gap-1.5 text-xs text-[#969696]">
             <span className="shrink-0">Lot :</span>
@@ -208,7 +273,7 @@ export function FilterToolbar({
                 const v = e.target.value;
                 const batchLimit: BatchLimit =
                   v === 'all' ? 'all' : (Number(v) as 15 | 30 | 50);
-                onUpdateFilter({ batchLimit });
+                onUpdateFilter({ batchLimit, batchPage: 1 });
               }}
               aria-label="Taille du lot"
               className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
@@ -219,6 +284,38 @@ export function FilterToolbar({
               <option value="50">50 mots</option>
             </select>
           </label>
+
+          {/* Global Toggle: Coupled Furigana + Romaji */}
+          <button
+            type="button"
+            onClick={onToggleAllReadings}
+            disabled={!hasRevealableReadings}
+            aria-pressed={allReadingsRevealed}
+            title={
+              hasRevealableReadings
+                ? allReadingsRevealed
+                  ? 'Masquer furigana et romaji pour tous les mots affichés'
+                  : 'Afficher furigana et romaji pour tous les mots affichés'
+                : 'Aucune lecture (furigana/romaji) disponible dans cette vue'
+            }
+            className={`flex min-h-[40px] items-center justify-center gap-1.5 border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[32px] ${
+              allReadingsRevealed && hasRevealableReadings
+                ? 'border-[#007acc] bg-[#094771] text-white'
+                : 'border-[#3e3e42] bg-[#2d2d30] text-[#cccccc] hover:bg-[#3e3e42]'
+            }`}
+          >
+            {allReadingsRevealed && hasRevealableReadings ? (
+              <>
+                <EyeOff className="h-3.5 w-3.5" />
+                <span>Tout masquer</span>
+              </>
+            ) : (
+              <>
+                <Eye className="h-3.5 w-3.5" />
+                <span>Tout afficher</span>
+              </>
+            )}
+          </button>
 
           {hasNonDefault && (
             <button

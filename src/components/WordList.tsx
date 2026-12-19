@@ -3,15 +3,25 @@ import {
   Bookmark,
   Check,
   ExternalLink,
+  Eye,
+  EyeOff,
   Minus,
   Plus,
   Sparkles,
 } from 'lucide-react';
 import type { DisplayedWord } from '../types';
+import { PaginationBar } from './PaginationBar';
 
 interface WordListProps {
   items: DisplayedWord[];
   activeIndex: number;
+  rangeStart: number;
+  currentPage: number;
+  totalPages: number;
+  totalMatchingRaw: number;
+  revealedWords: Set<string>;
+  onChangePage: (page: number) => void;
+  onToggleReading: (baseWord: string, index: number) => void;
   onSelectIndex: (index: number) => void;
   onOpenJisho: (baseWord: string, index: number) => void;
   onCopyAiPrompt: (baseWord: string, index: number) => void;
@@ -23,7 +33,10 @@ interface WordListProps {
 interface WordRowProps {
   item: DisplayedWord;
   index: number;
+  displayNumber: number;
   isActive: boolean;
+  isReadingRevealed: boolean;
+  onToggleReading: (baseWord: string, index: number) => void;
   onSelectIndex: (index: number) => void;
   onOpenJisho: (baseWord: string, index: number) => void;
   onCopyAiPrompt: (baseWord: string, index: number) => void;
@@ -35,7 +48,10 @@ interface WordRowProps {
 const WordRow = memo(function WordRow({
   item,
   index,
+  displayNumber,
   isActive,
+  isReadingRevealed,
+  onToggleReading,
   onSelectIndex,
   onOpenJisho,
   onCopyAiPrompt,
@@ -49,6 +65,8 @@ const WordRow = memo(function WordRow({
       : item.stars <= 5
         ? '*'.repeat(item.stars)
         : `*×${item.stars}`;
+  const hasReading = Boolean(item.furigana || item.romaji);
+  const showReading = hasReading && isReadingRevealed;
 
   return (
     <div
@@ -60,10 +78,10 @@ const WordRow = memo(function WordRow({
           : 'border-l-transparent hover:bg-[#2a2d2e]/70'
       }`}
     >
-      {/* Left: Index + Bookmark indicator + Clickable Japanese Word */}
+      {/* Left: Index + Clickable Japanese Word (with coupled Furigana + Romaji only when revealed) */}
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="font-mono-ui w-8 shrink-0 text-right text-xs text-[#6e6e6e]">
-          {index + 1}
+          {displayNumber}
         </span>
 
         <button
@@ -73,9 +91,18 @@ const WordRow = memo(function WordRow({
             onOpenJisho(item.base, index);
           }}
           title="Copier le mot et ouvrir sur Jisho (Entrée)"
-          className="font-jp min-h-[44px] min-w-0 truncate text-left text-2xl font-medium tracking-wide text-[#f0f0f0] hover:text-[#9cdcfe] focus:outline-none sm:min-h-[38px] sm:text-3xl"
+          className="font-jp flex min-h-[44px] min-w-0 flex-col items-start justify-center text-left text-[#f0f0f0] hover:text-[#9cdcfe] focus:outline-none sm:min-h-[38px]"
         >
-          {item.base}
+          {showReading && item.furigana && (
+            <span className="mb-0.5 text-xs font-normal leading-tight text-[#9cdcfe]">
+              {item.furigana}
+            </span>
+          )}
+          <span className="max-w-full break-words text-2xl font-medium tracking-wide sm:text-3xl">
+            {showReading && item.romaji
+              ? `${item.base} - ${item.romaji}`
+              : item.base}
+          </span>
         </button>
 
         {item.isBookmarked && (
@@ -125,6 +152,38 @@ const WordRow = memo(function WordRow({
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
+
+        {/* Reading Toggle Button (Coupled Furigana + Romaji) */}
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onToggleReading(item.base, index)}
+          disabled={!hasReading}
+          title={
+            !hasReading
+              ? 'Aucune lecture (furigana/romaji) disponible'
+              : showReading
+                ? 'Masquer furigana et romaji'
+                : 'Afficher furigana et romaji'
+          }
+          aria-label={
+            showReading
+              ? `Masquer la lecture de ${item.base}`
+              : `Afficher la lecture de ${item.base}`
+          }
+          aria-pressed={showReading}
+          className={`flex min-h-[44px] min-w-[44px] items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-30 sm:min-h-[34px] sm:min-w-[34px] ${
+            showReading
+              ? 'border-[#3794ff]/70 bg-[#094771]/70 text-[#9cdcfe]'
+              : 'border-[#3e3e42] bg-[#252526] text-[#858585] hover:bg-[#2d2d30] hover:text-[#cccccc]'
+          }`}
+        >
+          {showReading ? (
+            <EyeOff className="h-4 w-4" />
+          ) : (
+            <Eye className="h-4 w-4" />
+          )}
+        </button>
 
         {/* Bookmark Button */}
         <button
@@ -188,6 +247,13 @@ const WordRow = memo(function WordRow({
 export function WordList({
   items,
   activeIndex,
+  rangeStart,
+  currentPage,
+  totalPages,
+  totalMatchingRaw,
+  revealedWords,
+  onChangePage,
+  onToggleReading,
   onSelectIndex,
   onOpenJisho,
   onCopyAiPrompt,
@@ -217,21 +283,35 @@ export function WordList({
   }
 
   return (
-    <div ref={containerRef} className="mx-auto max-w-6xl pb-20">
-      {items.map((item, idx) => (
-        <WordRow
-          key={`${item.originalIndex}-${item.base}`}
-          item={item}
-          index={idx}
-          isActive={idx === activeIndex}
-          onSelectIndex={onSelectIndex}
-          onOpenJisho={onOpenJisho}
-          onCopyAiPrompt={onCopyAiPrompt}
-          onAdjustStars={onAdjustStars}
-          onToggleBookmark={onToggleBookmark}
-          onMarkKnown={onMarkKnown}
-        />
-      ))}
+    <div className="pb-20">
+      <div ref={containerRef} className="mx-auto max-w-6xl">
+        {items.map((item, idx) => (
+          <WordRow
+            key={`${item.originalIndex}-${item.base}`}
+            item={item}
+            index={idx}
+            displayNumber={rangeStart + idx + 1}
+            isActive={idx === activeIndex}
+            isReadingRevealed={revealedWords.has(item.base)}
+            onToggleReading={onToggleReading}
+            onSelectIndex={onSelectIndex}
+            onOpenJisho={onOpenJisho}
+            onCopyAiPrompt={onCopyAiPrompt}
+            onAdjustStars={onAdjustStars}
+            onToggleBookmark={onToggleBookmark}
+            onMarkKnown={onMarkKnown}
+          />
+        ))}
+      </div>
+
+      <PaginationBar
+        currentPage={currentPage}
+        totalPages={totalPages}
+        rangeStart={rangeStart}
+        itemsOnPage={items.length}
+        totalItems={totalMatchingRaw}
+        onChangePage={onChangePage}
+      />
     </div>
   );
 }

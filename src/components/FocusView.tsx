@@ -4,15 +4,25 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Eye,
+  EyeOff,
   Minus,
   Plus,
   Sparkles,
 } from 'lucide-react';
 import type { DisplayedWord } from '../types';
+import { PaginationBar } from './PaginationBar';
 
 interface FocusViewProps {
   items: DisplayedWord[];
   activeIndex: number;
+  rangeStart: number;
+  currentPage: number;
+  totalPages: number;
+  totalMatchingRaw: number;
+  revealedWords: Set<string>;
+  onChangePage: (page: number) => void;
+  onToggleReading: (baseWord: string, index: number) => void;
   onSelectIndex: (index: number) => void;
   onOpenJisho: (baseWord: string, index: number) => void;
   onCopyAiPrompt: (baseWord: string, index: number) => void;
@@ -24,6 +34,13 @@ interface FocusViewProps {
 export function FocusView({
   items,
   activeIndex,
+  rangeStart,
+  currentPage,
+  totalPages,
+  totalMatchingRaw,
+  revealedWords,
+  onChangePage,
+  onToggleReading,
   onSelectIndex,
   onOpenJisho,
   onCopyAiPrompt,
@@ -41,37 +58,79 @@ export function FocusView({
 
   const safeIndex = Math.min(Math.max(0, activeIndex), items.length - 1);
   const item = items[safeIndex]!;
+  const hasReading = Boolean(item.furigana || item.romaji);
+  const showReading = hasReading && revealedWords.has(item.base);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-190px)] max-w-2xl flex-col items-center justify-center px-4 py-8">
-      <div className="w-full border border-[#3e3e42] bg-[#252526] p-6 shadow-xl sm:p-10">
-        {/* Top Meta Bar */}
-        <div className="mb-8 flex items-center justify-between text-xs text-[#858585]">
-          <span className="font-mono-ui">
-            {safeIndex + 1} / {items.length}
-          </span>
-          <div className="flex items-center gap-2">
-            {item.isBookmarked && (
-              <span className="inline-flex items-center gap-1 text-[#f5d061]">
-                <Bookmark className="h-3.5 w-3.5 fill-current" />
-                <span>Marqué</span>
-              </span>
-            )}
+    <div className="pb-16">
+      <div className="mx-auto flex min-h-[calc(100vh-230px)] max-w-2xl flex-col items-center justify-center px-4 py-8">
+        <div className="w-full border border-[#3e3e42] bg-[#252526] p-6 shadow-xl sm:p-10">
+          {/* Top Meta Bar */}
+          <div className="mb-8 flex items-center justify-between text-xs text-[#858585]">
+            <span className="font-mono-ui">
+              {safeIndex + 1} / {items.length}
+            </span>
+            <div className="flex items-center gap-2">
+              {item.isBookmarked && (
+                <span className="inline-flex items-center gap-1 text-[#f5d061]">
+                  <Bookmark className="h-3.5 w-3.5 fill-current" />
+                  <span>Marqué</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onToggleReading(item.base, safeIndex)}
+                disabled={!hasReading}
+                aria-pressed={showReading}
+                aria-label={
+                  showReading
+                    ? `Masquer la lecture de ${item.base}`
+                    : `Afficher la lecture de ${item.base}`
+                }
+                title={
+                  !hasReading
+                    ? 'Aucune lecture (furigana/romaji) disponible'
+                    : showReading
+                      ? 'Masquer furigana et romaji'
+                      : 'Afficher furigana et romaji'
+                }
+                className={`flex min-h-[36px] min-w-[36px] items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+                  showReading
+                    ? 'border-[#3794ff]/70 bg-[#094771]/70 text-[#9cdcfe]'
+                    : 'border-[#3e3e42] bg-[#1e1e1e] text-[#858585] hover:bg-[#2d2d30] hover:text-[#cccccc]'
+                }`}
+              >
+                {showReading ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Word Display (Zero Spoiler) */}
-        <div className="mb-10 flex justify-center">
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onOpenJisho(item.base, safeIndex)}
-            title="Copier le mot et ouvrir sur Jisho (Entrée / Espace)"
-            className="font-jp break-all text-center text-5xl font-bold leading-snug tracking-wide text-[#f3f3f3] transition-colors hover:text-[#9cdcfe] focus:outline-none sm:text-7xl"
-          >
-            {item.base}
-          </button>
-        </div>
+          {/* Word Display (Zero Spoiler by default; coupled furigana + romaji only when toggled) */}
+          <div className="mb-10 flex justify-center">
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => onOpenJisho(item.base, safeIndex)}
+              title="Copier le mot et ouvrir sur Jisho (Entrée / Espace)"
+              className="font-jp flex flex-col items-center break-all text-center text-[#f3f3f3] transition-colors hover:text-[#9cdcfe] focus:outline-none"
+            >
+              {showReading && item.furigana && (
+                <span className="mb-2 text-lg font-normal text-[#9cdcfe] sm:text-xl">
+                  {item.furigana}
+                </span>
+              )}
+              <span className="text-5xl font-bold leading-snug tracking-wide sm:text-7xl">
+                {showReading && item.romaji
+                  ? `${item.base} - ${item.romaji}`
+                  : item.base}
+              </span>
+            </button>
+          </div>
 
         {/* Difficulty Control */}
         <div className="mb-8 flex items-center justify-center gap-3">
@@ -181,6 +240,16 @@ export function FocusView({
           </button>
         </div>
       </div>
+      </div>
+
+      <PaginationBar
+        currentPage={currentPage}
+        totalPages={totalPages}
+        rangeStart={rangeStart}
+        itemsOnPage={items.length}
+        totalItems={totalMatchingRaw}
+        onChangePage={onChangePage}
+      />
     </div>
   );
 }

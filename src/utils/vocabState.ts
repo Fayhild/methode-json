@@ -4,14 +4,119 @@ import type {
   FilterState,
   SourceFile,
   VocabDataSnapshot,
+  VocabEntry,
+  WorkFileState,
 } from '../types';
+import { matchesCategoryFilter } from './categories';
 import {
   classifyScript,
   countJapaneseChars,
   formatWordEntry,
+  isKanaOrKanjiWord,
+  normalizeCategories,
   parseWordEntry,
   stripStars,
 } from './japanese';
+
+export function buildWordMetadataMap(
+  source?: SourceFile,
+  workMeta?: WorkFileState,
+): Record<string, VocabEntry> {
+  const map: Record<string, VocabEntry> = {};
+
+  if (source?.entries) {
+    for (const entry of source.entries) {
+      map[entry.word] = entry;
+    }
+  }
+
+  if (workMeta?.entryTemplates) {
+    for (const [base, tpl] of Object.entries(workMeta.entryTemplates)) {
+      const existing = map[base];
+      const furigana =
+        typeof tpl.furigana === 'string' && tpl.furigana.trim()
+          ? tpl.furigana.trim()
+          : existing?.furigana ?? '';
+      const romaji =
+        typeof tpl.romaji === 'string' && tpl.romaji.trim()
+          ? tpl.romaji.trim()
+          : existing?.romaji ?? '';
+      const normalizedCats = normalizeCategories(tpl.categories);
+      const categories =
+        normalizedCats.length > 0 ? normalizedCats : existing?.categories ?? [];
+
+      map[base] = {
+        word: base,
+        furigana,
+        romaji,
+        categories,
+        isCountable: isKanaOrKanjiWord(base),
+      };
+    }
+  }
+
+  return map;
+}
+
+export function buildGlobalWordMetadataMap(
+  sources: SourceFile[],
+  workFilesMeta: WorkFileState[],
+): Record<string, VocabEntry> {
+  const map: Record<string, VocabEntry> = {};
+
+  const mergeEntry = (entry: VocabEntry) => {
+    const existing = map[entry.word];
+    if (!existing) {
+      map[entry.word] = entry;
+      return;
+    }
+    map[entry.word] = {
+      word: entry.word,
+      furigana: existing.furigana || entry.furigana,
+      romaji: existing.romaji || entry.romaji,
+      categories:
+        existing.categories.length > 0 ? existing.categories : entry.categories,
+      isCountable: existing.isCountable,
+    };
+  };
+
+  for (const src of sources) {
+    if (!src.entries) continue;
+    for (const entry of src.entries) {
+      mergeEntry(entry);
+    }
+  }
+
+  for (const wf of workFilesMeta) {
+    if (!wf.entryTemplates) continue;
+    for (const [base, tpl] of Object.entries(wf.entryTemplates)) {
+      mergeEntry({
+        word: base,
+        furigana: typeof tpl.furigana === 'string' ? tpl.furigana.trim() : '',
+        romaji: typeof tpl.romaji === 'string' ? tpl.romaji.trim() : '',
+        categories: normalizeCategories(tpl.categories),
+        isCountable: isKanaOrKanjiWord(base),
+      });
+    }
+  }
+
+  return map;
+}
+
+export function countCountableWords(
+  words: string[],
+  metaByWord?: Record<string, VocabEntry>,
+): number {
+  let count = 0;
+  for (const raw of words) {
+    const base = stripStars(raw);
+    const meta = metaByWord?.[base];
+    if (meta ? meta.isCountable : isKanaOrKanjiWord(base)) {
+      count++;
+    }
+  }
+  return count;
+}
 
 export function cloneSnapshot(snapshot: VocabDataSnapshot): VocabDataSnapshot {
   const workFiles: Record<string, string[]> = {};
@@ -141,49 +246,200 @@ export function markWordAsKnown(
   return next;
 }
 
+export function restoreKnownWords(
+  snapshot: VocabDataSnapshot,
+  cleanWords: string[],
+  sources: SourceFile[],
+): {
+  next: VocabDataSnapshot;
+  removedCount: number;
+  restoredFiles: string[];
+  alreadyPresentFiles: string[];
+} {
+  const targetSet = new Set(cleanWords.map(stripStars).filter(Boolean));
+  const next = cloneSnapshot(snapshot);
+
+  if (targetSet.size === 0) {
+    return { next, removedCount: 0, restoredFiles: [], alreadyPresentFiles: [] };
+  }
+
+  const beforeLen = next.known.length;
+  next.known = next.known.filter((w) => !targetSet.has(stripStars(w)));
+  const removedCount = beforeLen - next.known.length;
+
+  const restoredFiles: string[] = [];
+  const alreadyPresentFiles: string[] = [];
+
+  for (const src of sources) {
+    const targetsInSrc: Array<{ word: string; srcIdx: number }> = [];
+    const seenInSrc = new Set<string>();
+
+    for (let si = 0; si < src.words.length; si++) {
+      const w = src.words[si];
+      if (w === undefined || !targetSet.has(w) || seenInSrc.has(w)) continue;
+      seenInSrc.add(w);
+      targetsInSrc.push({ word: w, srcIdx: si });
+    }
+
+    if (targetsInSrc.length === 0) continue;
+
+    const workList = [...(next.workFiles[src.filename] ?? [])];
+    let indexByWord = new Map<string, number>();
+    const rebuildIndex = () => {
+      indexByWord = new Map<string, number>();
+      for (let wi = 0; wi < workList.length; wi++) {
+        const entry = workList[wi];
+        if (entry === undefined) continue;
+        const base = stripStars(entry);
+        if (!indexByWord.has(base)) {
+          indexByWord.set(base, wi);
+        }
+      }
+    };
+    rebuildIndex();
+
+    let insertedAny = false;
+    let hadExisting = false;
+
+    for (const { word, srcIdx } of targetsInSrc) {
+      if (indexByWord.has(word)) {
+        hadExisting = true;
+        continue;
+      }
+
+      // Insert after nearest preceding present source word, or before nearest following present source word
+      let insertAt = workList.length;
+      let foundAnchor = false;
+
+      for (let back = srcIdx - 1; back >= 0; back--) {
+        const prevWord = src.words[back];
+        if (prevWord !== undefined && indexByWord.has(prevWord)) {
+          insertAt = (indexByWord.get(prevWord) ?? 0) + 1;
+          foundAnchor = true;
+          break;
+        }
+      }
+
+      if (!foundAnchor) {
+        for (let fwd = srcIdx + 1; fwd < src.words.length; fwd++) {
+          const nextWord = src.words[fwd];
+          if (nextWord !== undefined && indexByWord.has(nextWord)) {
+            insertAt = indexByWord.get(nextWord) ?? 0;
+            break;
+          }
+        }
+      }
+
+      workList.splice(insertAt, 0, word);
+      insertedAny = true;
+      rebuildIndex();
+    }
+
+    if (insertedAny) {
+      next.workFiles[src.filename] = workList;
+      restoredFiles.push(src.filename);
+    } else if (hadExisting) {
+      alreadyPresentFiles.push(src.filename);
+    }
+  }
+
+  return { next, removedCount, restoredFiles, alreadyPresentFiles };
+}
+
 export function restoreKnownWord(
   snapshot: VocabDataSnapshot,
   cleanWord: string,
   sources: SourceFile[],
 ): { next: VocabDataSnapshot; restoredTo: string[] } {
-  const target = stripStars(cleanWord);
-  const next = cloneSnapshot(snapshot);
+  const { next, restoredFiles, alreadyPresentFiles } = restoreKnownWords(
+    snapshot,
+    [cleanWord],
+    sources,
+  );
+  const restoredSet = new Set([...restoredFiles, ...alreadyPresentFiles]);
+  const restoredTo = sources
+    .map((s) => s.filename)
+    .filter((f) => restoredSet.has(f));
+  return { next, restoredTo };
+}
 
-  next.known = next.known.filter((w) => stripStars(w) !== target);
+export interface KnownDeckGroup {
+  filename: string;
+  label: string;
+  words: string[]; // Deduplicated clean words belonging to this deck
+  isFallback: boolean;
+}
 
-  const restoredTo: string[] = [];
+export interface GroupedKnownWords {
+  groups: KnownDeckGroup[];
+  otherDecksByWord: Record<string, string[]>; // word -> labels of other decks also containing it
+  sharedWordCount: number;
+}
 
-  for (const src of sources) {
-    const srcIdx = src.words.findIndex((w) => w === target);
-    if (srcIdx === -1) continue;
-
-    const workList = next.workFiles[src.filename] ?? [];
-    if (workList.some((entry) => stripStars(entry) === target)) {
-      restoredTo.push(src.filename);
-      continue;
-    }
-
-    // Re-insert at the original relative position from /source/
-    let insertAt = workList.length;
-    let wi = 0;
-    for (let si = 0; si < src.words.length; si++) {
-      if (si === srcIdx) {
-        insertAt = wi;
-        break;
-      }
-      const workItem = workList[wi];
-      if (workItem !== undefined && stripStars(workItem) === src.words[si]) {
-        wi++;
-      }
-    }
-
-    const updated = [...workList];
-    updated.splice(insertAt, 0, target);
-    next.workFiles[src.filename] = updated;
-    restoredTo.push(src.filename);
+export function groupKnownWordsByDeck(
+  knownWords: string[],
+  sources: SourceFile[],
+): GroupedKnownWords {
+  const uniqueKnown: string[] = [];
+  const knownSet = new Set<string>();
+  for (const raw of knownWords) {
+    const base = stripStars(raw);
+    if (!base || knownSet.has(base)) continue;
+    knownSet.add(base);
+    uniqueKnown.push(base);
   }
 
-  return { next, restoredTo };
+  const decksByWord = new Map<string, string[]>();
+  const groups: KnownDeckGroup[] = [];
+
+  for (const src of sources) {
+    const seenInDeck = new Set<string>();
+    const wordsInDeck: string[] = [];
+
+    for (const srcWord of src.words) {
+      if (!knownSet.has(srcWord) || seenInDeck.has(srcWord)) continue;
+      seenInDeck.add(srcWord);
+      wordsInDeck.push(srcWord);
+
+      const list = decksByWord.get(srcWord);
+      if (list) {
+        if (!list.includes(src.label)) list.push(src.label);
+      } else {
+        decksByWord.set(srcWord, [src.label]);
+      }
+    }
+
+    if (wordsInDeck.length > 0) {
+      groups.push({
+        filename: src.filename,
+        label: src.label,
+        words: wordsInDeck,
+        isFallback: false,
+      });
+    }
+  }
+
+  const unassigned = uniqueKnown.filter((w) => !decksByWord.has(w));
+  if (unassigned.length > 0) {
+    groups.push({
+      filename: '__unassigned__',
+      label: 'Autres / hors source',
+      words: unassigned,
+      isFallback: true,
+    });
+  }
+
+  const otherDecksByWord: Record<string, string[]> = {};
+  let sharedWordCount = 0;
+
+  for (const [word, labels] of decksByWord.entries()) {
+    if (labels.length > 1) {
+      sharedWordCount++;
+      otherDecksByWord[word] = labels;
+    }
+  }
+
+  return { groups, otherDecksByWord, sharedWordCount };
 }
 
 export function toggleWordBookmark(
@@ -233,15 +489,28 @@ export function createDefaultFilterState(): FilterState {
     sort: 'original',
     script: 'all',
     status: 'all',
+    category: 'all',
     batchLimit: 'all',
+    batchPage: 1,
   };
+}
+
+export interface DisplayedWordsResult {
+  items: DisplayedWord[];
+  totalMatchingBeforeBatch: number; // Countable entries matching filters before pagination
+  totalMatchingRaw: number; // Raw matching entries count (for pagination math)
+  displayedCountableCount: number; // Countable entries on the current page
+  currentPage: number;
+  totalPages: number;
+  rangeStart: number; // 0-based offset of the current page
 }
 
 export function computeDisplayedWords(
   words: string[],
   bookmarkedWords: string[],
   filter: FilterState,
-): { items: DisplayedWord[]; totalMatchingBeforeBatch: number } {
+  metaByWord: Record<string, VocabEntry> = {},
+): DisplayedWordsResult {
   const bookmarkSet = new Set(bookmarkedWords.map(stripStars));
   const query = filter.search.trim().toLowerCase();
 
@@ -250,10 +519,20 @@ export function computeDisplayedWords(
   for (let i = 0; i < words.length; i++) {
     const raw = words[i]!;
     const { base, stars } = parseWordEntry(raw);
+    const meta = metaByWord[base];
+    const furigana = meta?.furigana ?? '';
+    const romaji = meta?.romaji ?? '';
+    const categories = meta?.categories ?? [];
+    const isCountable = meta ? meta.isCountable : isKanaOrKanjiWord(base);
     const isBookmarked = bookmarkSet.has(base);
 
     if (query) {
-      if (!base.toLowerCase().includes(query) && !raw.toLowerCase().includes(query)) {
+      const matches =
+        base.toLowerCase().includes(query) ||
+        raw.toLowerCase().includes(query) ||
+        furigana.toLowerCase().includes(query) ||
+        romaji.toLowerCase().includes(query);
+      if (!matches) {
         continue;
       }
     }
@@ -262,6 +541,10 @@ export function computeDisplayedWords(
       if (classifyScript(base) !== filter.script) {
         continue;
       }
+    }
+
+    if (!matchesCategoryFilter(categories, filter.category)) {
+      continue;
     }
 
     if (filter.status === 'unstarred' && stars !== 0) continue;
@@ -276,6 +559,10 @@ export function computeDisplayedWords(
       originalIndex: i,
       charCount: countJapaneseChars(base),
       isBookmarked,
+      furigana,
+      romaji,
+      categories,
+      isCountable,
     });
   }
 
@@ -306,11 +593,38 @@ export function computeDisplayedWords(
     }
   }
 
-  const totalMatchingBeforeBatch = matching.length;
-  const items =
-    filter.batchLimit === 'all' ? matching : matching.slice(0, filter.batchLimit);
+  const totalMatchingRaw = matching.length;
+  const totalMatchingBeforeBatch = matching.reduce(
+    (sum, item) => sum + (item.isCountable ? 1 : 0),
+    0,
+  );
 
-  return { items, totalMatchingBeforeBatch };
+  let totalPages = 1;
+  let currentPage = 1;
+  let rangeStart = 0;
+  let items = matching;
+
+  if (filter.batchLimit !== 'all') {
+    totalPages = Math.max(1, Math.ceil(totalMatchingRaw / filter.batchLimit));
+    currentPage = Math.min(Math.max(1, filter.batchPage || 1), totalPages);
+    rangeStart = (currentPage - 1) * filter.batchLimit;
+    items = matching.slice(rangeStart, rangeStart + filter.batchLimit);
+  }
+
+  const displayedCountableCount = items.reduce(
+    (sum, item) => sum + (item.isCountable ? 1 : 0),
+    0,
+  );
+
+  return {
+    items,
+    totalMatchingBeforeBatch,
+    totalMatchingRaw,
+    displayedCountableCount,
+    currentPage,
+    totalPages,
+    rangeStart,
+  };
 }
 
 export function findNextBookmarkIndex(

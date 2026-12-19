@@ -11,6 +11,28 @@ export type SortOrder =
 
 export type BatchLimit = 'all' | 15 | 30 | 50;
 
+export type CategoryFamilyId =
+  | 'adjectif'
+  | 'verbe'
+  | 'nom'
+  | 'adverbe'
+  | 'expression'
+  | 'particule'
+  | 'pronom'
+  | 'affixe'
+  | 'interjection'
+  | 'numeral'
+  | 'autre'
+  | 'uncategorized';
+
+/**
+ * Encoded category filter:
+ * - `'all'` -> no filter
+ * - `'family:<CategoryFamilyId>'` -> entire family (e.g. all adjectives or uncategorized)
+ * - `'sub:<rawCategory>'` -> exact subcategory (e.g. `'adjectif -i'`, `'verbe -suru'`)
+ */
+export type CategoryFilter = string;
+
 export type ViewMode = 'list' | 'focus';
 
 export type ActiveTab =
@@ -24,17 +46,37 @@ export interface FilterState {
   sort: SortOrder;
   script: ScriptFilter;
   status: StatusFilter;
+  category: CategoryFilter;
   batchLimit: BatchLimit;
+  batchPage: number; // 1-indexed page when batchLimit !== 'all'
 }
 
 export interface BookmarksMap {
   [filename: string]: string[];
 }
 
+export interface JsonVocabObject {
+  word: string;
+  furigana?: string;
+  romaji?: string;
+  categories?: string[];
+  [key: string]: unknown;
+}
+
+export interface VocabEntry {
+  word: string; // Base word without trailing stars
+  furigana: string;
+  romaji: string;
+  categories: string[];
+  isCountable: boolean; // False when word contains no kana/kanji (e.g. "ＰＥＴ")
+}
+
 export interface SourceFile {
   filename: string;
   label: string;
   words: string[]; // Base words without trailing stars (for restore lookup)
+  entries?: VocabEntry[]; // Normalized metadata entries (optional for legacy fixtures)
+  format?: 'string' | 'object';
   rawContent: string;
 }
 
@@ -44,6 +86,8 @@ export interface WorkFileState {
   words: string[]; // Raw entries like "学校****" in preserved JSON order
   sha: string | null;
   indent: string | number; // Detected indentation for clean Git diffs
+  format?: 'string' | 'object';
+  entryTemplates?: Record<string, JsonVocabObject>; // Original object fields keyed by base word
 }
 
 export interface VocabDataSnapshot {
@@ -65,6 +109,10 @@ export interface DisplayedWord {
   originalIndex: number;
   charCount: number;
   isBookmarked: boolean;
+  furigana: string;
+  romaji: string;
+  categories: string[];
+  isCountable: boolean;
 }
 
 export interface ToastMessage {

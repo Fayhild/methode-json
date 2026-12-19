@@ -56,6 +56,37 @@ function isKatakanaCodePoint(cp: number): boolean {
   );
 }
 
+export function isKanaOrKanjiWord(baseWord: string): boolean {
+  const clean = stripStars(baseWord).trim();
+  if (!clean) return false;
+  for (const ch of clean) {
+    const cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
+    if (
+      isKanjiCodePoint(cp) ||
+      isHiraganaCodePoint(cp) ||
+      isKatakanaCodePoint(cp)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function normalizeCategories(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out;
+}
+
 export function classifyScript(baseWord: string): Exclude<ScriptFilter, 'all'> {
   const chars = [...baseWord];
   if (chars.length === 0) return 'mixed';
@@ -125,19 +156,35 @@ export function buildJishoUrl(cleanWord: string): string {
   return `https://jisho.org/search/${encodeURIComponent(cleanWord)}`;
 }
 
-export function buildAiPrompt(cleanWord: string): string {
-  return `Explique le mot japonais « ${cleanWord} », ses nuances, ses lectures et donne 3 phrases d'exemple naturelles.`;
+export function formatPromptLevel(deckLabelOrFilename?: string): string | null {
+  if (!deckLabelOrFilename) return null;
+  const stem = deckLabelOrFilename.replace(/\.json$/i, '').trim();
+  if (!stem) return null;
+  const jlptMatch = stem.match(/^jlpt[-_ ]?n([1-5])$/i);
+  if (jlptMatch && jlptMatch[1]) {
+    return `JLPTN${jlptMatch[1]}`;
+  }
+  return stem.replace(/[-_]+/g, ' ').trim();
+}
+
+export function buildAiPrompt(cleanWord: string, deckLabelOrFilename?: string): string {
+  const level = formatPromptLevel(deckLabelOrFilename);
+  const body = `Donne moi les utilisations les plus courantes du mot japonais « ${cleanWord} », et pour chacune des ces utilisations, illustre les moi avec une phrase utile.`;
+  if (!level) {
+    return body;
+  }
+  return `Niveau ${level} : ${body}`;
 }
 
 export function detectJsonIndent(rawJson: string): string | number {
-  const match = rawJson.match(/^\[\r?\n([ \t]+)"/m);
+  const match = rawJson.match(/^\[\r?\n([ \t]+)["{]/m);
   if (match && match[1]) {
     return match[1];
   }
   return 2;
 }
 
-export function serializeJsonArray(items: string[], indent: string | number = 2): string {
+export function serializeJsonArray(items: unknown[], indent: string | number = 2): string {
   return `${JSON.stringify(items, null, indent)}\n`;
 }
 

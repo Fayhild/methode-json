@@ -1,13 +1,18 @@
 import type {
   BookmarksMap,
+  JsonVocabObject,
   RepoSession,
   SourceFile,
+  VocabEntry,
   WorkFileState,
 } from '../types';
 import { decodeBase64ToUtf8, encodeUtf8ToBase64 } from '../utils/encoding';
 import {
   detectJsonIndent,
   formatSectionLabel,
+  isKanaOrKanjiWord,
+  normalizeCategories,
+  parseWordEntry,
   serializeJsonArray,
   serializeJsonObject,
   stripStars,
@@ -241,6 +246,140 @@ async function putFileContent(
   return data.content.sha;
 }
 
+interface ParsedVocabArray {
+  rawWords: string[];
+  entries: VocabEntry[];
+  format: 'string' | 'object';
+  entryTemplates: Record<string, JsonVocabObject>;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function parseVocabArrayJson(rawText: string, filePath: string): ParsedVocabArray {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw new GitHubApiError(`JSON invalide dans ${filePath}.`);
+  }
+  if (!Array.isArray(parsed)) {
+    throw new GitHubApiError(
+      `Format inattendu dans ${filePath} : un tableau JSON est requis.`,
+    );
+  }
+
+  const rawWords: string[] = [];
+  const entries: VocabEntry[] = [];
+  const entryTemplates: Record<string, JsonVocabObject> = {};
+  let hasObjectEntry = false;
+
+  for (const item of parsed) {
+    if (typeof item === 'string') {
+      const base = stripStars(item);
+      rawWords.push(item);
+      entries.push({
+        word: base,
+        furigana: '',
+        romaji: '',
+        categories: [],
+        isCountable: isKanaOrKanjiWord(base),
+      });
+      continue;
+    }
+
+    if (isPlainObject(item) && typeof item.word === 'string') {
+      hasObjectEntry = true;
+      const rawWord = item.word;
+      const { base } = parseWordEntry(rawWord);
+      const furigana = typeof item.furigana === 'string' ? item.furigana.trim() : '';
+      const romaji = typeof item.romaji === 'string' ? item.romaji.trim() : '';
+      const categories = normalizeCategories(item.categories);
+
+      rawWords.push(rawWord);
+      entries.push({
+        word: base,
+        furigana,
+        romaji,
+        categories,
+        isCountable: isKanaOrKanjiWord(base),
+      });
+
+      if (!entryTemplates[base]) {
+        entryTemplates[base] = {
+          ...item,
+          word: base,
+          furigana,
+          romaji,
+          categories,
+        };
+      }
+      continue;
+    }
+
+    throw new GitHubApiError(
+      `Format inattendu dans ${filePath} : chaque entrée doit être une chaîne ou un objet { "word": ... }.`,
+    );
+  }
+
+  return {
+    rawWords,
+    entries,
+    format: hasObjectEntry ? 'object' : 'string',
+    entryTemplates,
+  };
+}
+
+export function serializeWorkFileContent(
+  words: string[],
+  workMeta: Pick<WorkFileState, 'format' | 'indent' | 'entryTemplates'> | undefined,
+  sourceEntries?: VocabEntry[],
+): string {
+  const indent = workMeta?.indent ?? 2;
+  if (workMeta?.format !== 'object') {
+    return serializeJsonArray(words, indent);
+  }
+
+  const sourceByWord = new Map<string, VocabEntry>();
+  if (sourceEntries) {
+    for (const entry of sourceEntries) {
+      if (!sourceByWord.has(entry.word)) {
+        sourceByWord.set(entry.word, entry);
+      }
+    }
+  }
+
+  const templates = workMeta.entryTemplates ?? {};
+  const payload: JsonVocabObject[] = words.map((raw) => {
+    const base = stripStars(raw);
+    const tpl = templates[base];
+    if (tpl) {
+      return {
+        ...tpl,
+        word: raw,
+      };
+    }
+    const src = sourceByWord.get(base);
+    if (src) {
+      return {
+        word: raw,
+        furigana: src.furigana,
+        romaji: src.romaji,
+        categories: [...src.categories],
+      };
+    }
+    return {
+      word: raw,
+      furigana: '',
+      romaji: '',
+      categories: [],
+    };
+  });
+
+  return serializeJsonArray(payload, indent);
+}
+
 function parseStringArrayJson(rawText: string, filePath: string): string[] {
   let parsed: unknown;
   try {
@@ -317,13 +456,15 @@ export async function loadAndSyncWorkspace(session: RepoSession): Promise<Loaded
   // 3. Load each source/*.json and ensure matching work/*.json exists
   for (const srcItem of jsonSourceItems) {
     const srcRead = await readFileContent(session, `source/${srcItem.name}`);
-    const srcWords = parseStringArrayJson(srcRead.text, `source/${srcItem.name}`);
+    const srcParsed = parseVocabArrayJson(srcRead.text, `source/${srcItem.name}`);
     const label = formatSectionLabel(srcItem.name);
 
     sources.push({
       filename: srcItem.name,
       label,
-      words: srcWords.map(stripStars),
+      words: srcParsed.rawWords.map(stripStars),
+      entries: srcParsed.entries,
+      format: srcParsed.format,
       rawContent: srcRead.text,
     });
 
@@ -339,19 +480,23 @@ export async function loadAndSyncWorkspace(session: RepoSession): Promise<Loaded
       workFiles.push({
         filename: srcItem.name,
         label,
-        words: [...srcWords],
+        words: [...srcParsed.rawWords],
         sha: newSha,
         indent: detectJsonIndent(srcRead.text),
+        format: srcParsed.format,
+        entryTemplates: srcParsed.entryTemplates,
       });
     } else {
       const workRead = await readFileContent(session, `work/${srcItem.name}`);
-      const workWords = parseStringArrayJson(workRead.text, `work/${srcItem.name}`);
+      const workParsed = parseVocabArrayJson(workRead.text, `work/${srcItem.name}`);
       workFiles.push({
         filename: srcItem.name,
         label,
-        words: workWords,
+        words: workParsed.rawWords,
         sha: workRead.sha,
         indent: detectJsonIndent(workRead.text),
+        format: workParsed.format,
+        entryTemplates: workParsed.entryTemplates,
       });
     }
   }

@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { SourceFile, VocabDataSnapshot } from '../types';
+import type { SourceFile, VocabDataSnapshot, VocabEntry } from '../types';
 import {
   adjustWordStars,
   computeDirtyState,
   computeDisplayedWords,
+  countCountableWords,
   createDefaultFilterState,
   findNextBookmarkIndex,
   generateShuffleRanks,
+  groupKnownWordsByDeck,
   markWordAsKnown,
   restoreKnownWord,
+  restoreKnownWords,
   toggleWordBookmark,
 } from '../utils/vocabState';
 
@@ -146,5 +149,138 @@ describe('vocabState', () => {
     ).items;
     expect(findNextBookmarkIndex(allDisplayed, 1)).toBe(4);
     expect(findNextBookmarkIndex(allDisplayed, 4)).toBe(1);
+  });
+
+  it('groups known words by deck with duplicate tracking and fallback group, and supports batch restore', () => {
+    const known = ['学校', '川', '約束', '未知語'];
+    const grouped = groupKnownWordsByDeck(known, SOURCES);
+
+    expect(grouped.groups.map((g) => g.label)).toEqual([
+      'JLPT N5',
+      'JLPT N4',
+      'Autres / hors source',
+    ]);
+    expect(grouped.groups[0]?.words).toEqual(['学校', '川']);
+    expect(grouped.groups[1]?.words).toEqual(['川', '約束']);
+    expect(grouped.groups[2]?.words).toEqual(['未知語']);
+    expect(grouped.sharedWordCount).toBe(1);
+    expect(grouped.otherDecksByWord['川']).toEqual(['JLPT N5', 'JLPT N4']);
+
+    const snap: VocabDataSnapshot = {
+      workFiles: {
+        'jlptn5.json': ['煙草', '食べる***'],
+        'jlptn4.json': [],
+      },
+      known,
+      bookmarks: {},
+    };
+
+    const { next, removedCount, restoredFiles } = restoreKnownWords(
+      snap,
+      ['学校', '川'],
+      SOURCES,
+    );
+    expect(removedCount).toBe(2);
+    expect(restoredFiles).toEqual(['jlptn5.json', 'jlptn4.json']);
+    expect(next.known).toEqual(['約束', '未知語']);
+    expect(next.workFiles['jlptn5.json']).toEqual([
+      '学校',
+      '川',
+      '煙草',
+      '食べる***',
+    ]);
+    expect(next.workFiles['jlptn4.json']).toEqual(['川']);
+  });
+
+  it('searches furigana/romaji, filters by category family, excludes non-kana/kanji counts, and paginates batches', () => {
+    const words = Array.from({ length: 18 }, (_, i) => `語${i}`);
+    words[0] = '学校';
+    words[1] = 'マッチ';
+    words[2] = 'ＰＥＴ';
+
+    const meta: Record<string, VocabEntry> = {
+      学校: {
+        word: '学校',
+        furigana: 'がっこう',
+        romaji: 'gakkou',
+        categories: ['nom'],
+        isCountable: true,
+      },
+      マッチ: {
+        word: 'マッチ',
+        furigana: 'マッチ',
+        romaji: 'matchi',
+        categories: ['nom', 'verbe -suru'],
+        isCountable: true,
+      },
+      ＰＥＴ: {
+        word: 'ＰＥＴ',
+        furigana: '',
+        romaji: 'ＰＥＴ',
+        categories: ['nom'],
+        isCountable: false,
+      },
+    };
+
+    // Non-kana/kanji excluded from deck count
+    expect(countCountableWords(words, meta)).toBe(17);
+
+    // Search by romaji
+    const byRomaji = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), search: 'gakk' },
+      meta,
+    );
+    expect(byRomaji.items.map((i) => i.base)).toEqual(['学校']);
+
+    // Search by furigana
+    const byFurigana = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), search: 'がっこう' },
+      meta,
+    );
+    expect(byFurigana.items.map((i) => i.base)).toEqual(['学校']);
+
+    // Filter by category family & subcategory
+    const byVerbFamily = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), category: 'family:verbe' },
+      meta,
+    );
+    expect(byVerbFamily.items.map((i) => i.base)).toEqual(['マッチ']);
+
+    const bySuruSub = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), category: 'sub:verbe -suru' },
+      meta,
+    );
+    expect(bySuruSub.items.map((i) => i.base)).toEqual(['マッチ']);
+
+    // Pagination strictly by 15
+    const page1 = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), batchLimit: 15, batchPage: 1 },
+      meta,
+    );
+    expect(page1.items.length).toBe(15);
+    expect(page1.displayedCountableCount).toBe(14); // ＰＥＴ on page 1 excluded from count
+    expect(page1.totalMatchingBeforeBatch).toBe(17);
+    expect(page1.totalPages).toBe(2);
+    expect(page1.currentPage).toBe(1);
+
+    const page2 = computeDisplayedWords(
+      words,
+      [],
+      { ...createDefaultFilterState(), batchLimit: 15, batchPage: 2 },
+      meta,
+    );
+    expect(page2.items.length).toBe(3);
+    expect(page2.rangeStart).toBe(15);
+    expect(page2.currentPage).toBe(2);
   });
 });

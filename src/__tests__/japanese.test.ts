@@ -4,9 +4,13 @@ import {
   buildJishoUrl,
   classifyScript,
   countJapaneseChars,
+  detectJsonIndent,
   detectRepoFromLocation,
+  formatPromptLevel,
   formatSectionLabel,
   formatWordEntry,
+  isKanaOrKanjiWord,
+  normalizeCategories,
   parseWordEntry,
 } from '../utils/japanese';
 
@@ -45,10 +49,45 @@ describe('japanese utilities', () => {
     expect(detectRepoFromLocation('localhost', '/')).toBe('');
   });
 
-  it('builds Jisho URL and AI prompt', () => {
+  it('builds Jisho URL and dynamic AI prompt per deck level', () => {
     expect(buildJishoUrl('学校')).toBe('https://jisho.org/search/%E5%AD%A6%E6%A0%A1');
-    expect(buildAiPrompt('煙草')).toBe(
-      'Explique le mot japonais « 煙草 », ses nuances, ses lectures et donne 3 phrases d\'exemple naturelles.',
+
+    expect(formatPromptLevel('JLPT N5')).toBe('JLPTN5');
+    expect(formatPromptLevel('jlptn4.json')).toBe('JLPTN4');
+    expect(formatPromptLevel('jlpt_n3.json')).toBe('JLPTN3');
+    expect(formatPromptLevel('core_2k.json')).toBe('core 2k');
+    expect(formatPromptLevel(undefined)).toBeNull();
+
+    expect(buildAiPrompt('問題', 'JLPT N5')).toBe(
+      'Niveau JLPTN5 : Donne moi les utilisations les plus courantes du mot japonais « 問題 », et pour chacune des ces utilisations, illustre les moi avec une phrase utile.',
     );
+    expect(buildAiPrompt('約束', 'jlptn4.json')).toBe(
+      'Niveau JLPTN4 : Donne moi les utilisations les plus courantes du mot japonais « 約束 », et pour chacune des ces utilisations, illustre les moi avec une phrase utile.',
+    );
+    expect(buildAiPrompt('煙草')).toBe(
+      'Donne moi les utilisations les plus courantes du mot japonais « 煙草 », et pour chacune des ces utilisations, illustre les moi avec une phrase utile.',
+    );
+  });
+
+  it('detects kana/kanji words accurately for counting exclusions', () => {
+    expect(isKanaOrKanjiWord('学校')).toBe(true);
+    expect(isKanaOrKanjiWord('マッチ')).toBe(true);
+    expect(isKanaOrKanjiWord('コーヒー')).toBe(true);
+    expect(isKanaOrKanjiWord('Tシャツ')).toBe(true);
+    expect(isKanaOrKanjiWord('ＰＥＴ')).toBe(false);
+    expect(isKanaOrKanjiWord('CD')).toBe(false);
+    expect(isKanaOrKanjiWord('1234')).toBe(false);
+    expect(isKanaOrKanjiWord('ー')).toBe(false);
+    expect(isKanaOrKanjiWord('')).toBe(false);
+  });
+
+  it('normalizes categories and detects JSON indentation for string and object arrays', () => {
+    expect(normalizeCategories([' nom ', 'verbe -suru', 'nom', '', 42])).toEqual([
+      'nom',
+      'verbe -suru',
+    ]);
+    expect(normalizeCategories(undefined)).toEqual([]);
+    expect(detectJsonIndent('[\n    {\n      "word": "学校"\n    }\n]')).toBe('    ');
+    expect(detectJsonIndent('[\n  "学校"\n]')).toBe('  ');
   });
 });

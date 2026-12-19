@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GitHubApiError,
   loadAndSyncWorkspace,
+  parseVocabArrayJson,
   pushModifiedFiles,
+  serializeWorkFileContent,
 } from '../services/github';
 import { decodeBase64ToUtf8, encodeUtf8ToBase64 } from '../utils/encoding';
 
@@ -128,5 +130,66 @@ describe('GitHub API sync layer', () => {
     await expect(
       loadAndSyncWorkspace({ owner: 'alice', repo: 'jp-vocab', token: 'bad' }),
     ).rejects.toThrowError(GitHubApiError);
+  });
+
+  it('parses new object JSON format, tolerates missing categories, and serializes back cleanly', () => {
+    const raw = JSON.stringify(
+      [
+        {
+          word: 'マッチ*',
+          furigana: 'マッチ',
+          romaji: 'matchi',
+          categories: ['nom', 'verbe -suru'],
+        },
+        {
+          word: 'ＰＥＴ',
+          furigana: '',
+          romaji: 'ＰＥＴ',
+        },
+      ],
+      null,
+      2,
+    );
+
+    const parsed = parseVocabArrayJson(raw, 'source/jlptn5.json');
+    expect(parsed.format).toBe('object');
+    expect(parsed.rawWords).toEqual(['マッチ*', 'ＰＥＴ']);
+    expect(parsed.entries[0]).toEqual({
+      word: 'マッチ',
+      furigana: 'マッチ',
+      romaji: 'matchi',
+      categories: ['nom', 'verbe -suru'],
+      isCountable: true,
+    });
+    expect(parsed.entries[1]).toEqual({
+      word: 'ＰＥＴ',
+      furigana: '',
+      romaji: 'ＰＥＴ',
+      categories: [],
+      isCountable: false,
+    });
+
+    const serialized = serializeWorkFileContent(
+      ['マッチ**', 'ＰＥＴ'],
+      {
+        format: 'object',
+        indent: '  ',
+        entryTemplates: parsed.entryTemplates,
+      },
+      parsed.entries,
+    );
+    const roundTripped = JSON.parse(serialized) as Array<Record<string, unknown>>;
+    expect(roundTripped[0]?.word).toBe('マッチ**');
+    expect(roundTripped[0]?.romaji).toBe('matchi');
+    expect(roundTripped[0]?.categories).toEqual(['nom', 'verbe -suru']);
+    expect(roundTripped[1]?.word).toBe('ＰＥＴ');
+  });
+
+  it('keeps legacy string format untouched when work/*.json is a string array', () => {
+    const serialized = serializeWorkFileContent(
+      ['学校*', '川'],
+      { format: 'string', indent: '  ', entryTemplates: {} },
+    );
+    expect(JSON.parse(serialized)).toEqual(['学校*', '川']);
   });
 });
