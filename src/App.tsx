@@ -208,7 +208,7 @@ export function App() {
     if (!next) return prev;
 
     commitSnapshotWithUndo(prev, next);
-    showToast(`« ${pending.base} » → ${Math.min(999, value)} étoile${value > 1 ? 's' : ''}`);
+    showToast(`« ${pending.base} » → ${Math.min(99, value)} étoile${value > 1 ? 's' : ''}`);
     return next;
   }, [commitSnapshotWithUndo, showToast]);
 
