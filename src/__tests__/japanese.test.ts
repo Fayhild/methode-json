@@ -8,9 +8,11 @@ import {
   detectRepoFromLocation,
   formatPromptLevel,
   formatSectionLabel,
+  formatWeightPct,
   formatWordEntry,
   isKanaOrKanjiWord,
   normalizeCategories,
+  normalizeTranslations,
   parseWordEntry,
 } from '../utils/japanese';
 
@@ -89,5 +91,24 @@ describe('japanese utilities', () => {
     expect(normalizeCategories(undefined)).toEqual([]);
     expect(detectJsonIndent('[\n    {\n      "word": "学校"\n    }\n]')).toBe('    ');
     expect(detectJsonIndent('[\n  "学校"\n]')).toBe('  ');
+  });
+
+  it('normalizes translations sorted by rank and formats percentage weights', () => {
+    expect(
+      normalizeTranslations([
+        { rank: 3, en: 'to lie in bed' },
+        { rank: 1, en: ' to sleep ', approx_weight_pct: 43.8 },
+        { rank: 2, en: '' },
+        null,
+        { rank: 2, en: 'to go to bed', approx_weight_pct: 21.9 },
+      ]),
+    ).toEqual([
+      { rank: 1, en: 'to sleep', approx_weight_pct: 43.8 },
+      { rank: 2, en: 'to go to bed', approx_weight_pct: 21.9 },
+      { rank: 3, en: 'to lie in bed' },
+    ]);
+    expect(normalizeTranslations(undefined)).toEqual([]);
+    expect(formatWeightPct(43.8)).toBe('43.8%');
+    expect(formatWeightPct(50)).toBe('50%');
   });
 });

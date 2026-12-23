@@ -3,7 +3,11 @@ import type { VocabEntry } from '../types';
 import {
   buildCategoryFamilyGroups,
   classifyCategoryFamily,
+  getFamilyCheckState,
   matchesCategoryFilter,
+  matchesCategorySelection,
+  toggleFamilySelection,
+  toggleSubcategorySelection,
 } from '../utils/categories';
 
 describe('category families', () => {
@@ -97,5 +101,47 @@ describe('category families', () => {
     expect(matchesCategoryFilter(['adjectif -na'], 'sub:adjectif -i')).toBe(false);
     expect(matchesCategoryFilter([], 'family:uncategorized')).toBe(true);
     expect(matchesCategoryFilter(['nom'], 'family:uncategorized')).toBe(false);
+  });
+
+  it('supports hierarchical multi-select checkboxes with indeterminate state', () => {
+    const words = ['走る', '食べる', '勉強する'];
+    const meta: Record<string, VocabEntry> = {
+      走る: { word: '走る', furigana: 'はしる', romaji: 'hashiru', categories: ['verbe -u'], isCountable: true },
+      食べる: { word: '食べる', furigana: 'たべる', romaji: 'taberu', categories: ['verbe -ru'], isCountable: true },
+      勉強する: { word: '勉強する', furigana: 'べんきょうする', romaji: 'benkyou suru', categories: ['verbe -suru'], isCountable: true },
+    };
+    const [verbes] = buildCategoryFamilyGroups(words, meta);
+    expect(verbes).toBeDefined();
+
+    // Initially none selected
+    expect(getFamilyCheckState(verbes!, [])).toBe('none');
+
+    // Toggle parent selects all subcategories
+    const allSelected = toggleFamilySelection(verbes!, []);
+    expect(allSelected).toEqual(['sub:verbe -ru', 'sub:verbe -suru', 'sub:verbe -u']);
+    expect(getFamilyCheckState(verbes!, allSelected)).toBe('all');
+
+    // Uncheck one child -> indeterminate ('some')
+    const partial = toggleSubcategorySelection(verbes!, 'sub:verbe -ru', allSelected);
+    expect(partial).toEqual(['sub:verbe -suru', 'sub:verbe -u']);
+    expect(getFamilyCheckState(verbes!, partial)).toBe('some');
+    expect(matchesCategorySelection(['verbe -u'], partial)).toBe(true);
+    expect(matchesCategorySelection(['verbe -ru'], partial)).toBe(false);
+
+    // Toggle parent when indeterminate -> checks ALL again
+    const backToAll = toggleFamilySelection(verbes!, partial);
+    expect(getFamilyCheckState(verbes!, backToAll)).toBe('all');
+
+    // Toggle parent when all checked -> unchecks ALL
+    const backToNone = toggleFamilySelection(verbes!, backToAll);
+    expect(backToNone).toEqual([]);
+    expect(getFamilyCheckState(verbes!, backToNone)).toBe('none');
+
+    // Single subcategory selection
+    const onlyU = toggleSubcategorySelection(verbes!, 'sub:verbe -u', []);
+    expect(onlyU).toEqual(['sub:verbe -u']);
+    expect(getFamilyCheckState(verbes!, onlyU)).toBe('some');
+    expect(matchesCategorySelection(['verbe -u'], onlyU)).toBe(true);
+    expect(matchesCategorySelection(['verbe -ru'], onlyU)).toBe(false);
   });
 });

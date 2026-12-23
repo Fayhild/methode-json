@@ -1,9 +1,12 @@
 import { useState, type RefObject } from 'react';
 import {
+  ArrowLeftRight,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   Eye,
   EyeOff,
+  Languages,
   RotateCcw,
   Search,
   Shuffle,
@@ -12,13 +15,46 @@ import {
 } from 'lucide-react';
 import type {
   BatchLimit,
-  CategoryFilter,
   FilterState,
   ScriptFilter,
   SortOrder,
   StatusFilter,
+  WordActionMode,
 } from '../types';
 import type { CategoryFamilyGroup } from '../utils/categories';
+import { CategoryFilterDropdown } from './CategoryFilterDropdown';
+import { DarkSelect, type DarkSelectOption } from './DarkSelect';
+
+const SORT_OPTIONS: Array<DarkSelectOption<SortOrder>> = [
+  { value: 'original', label: 'Ordre d’origine' },
+  { value: 'length_asc', label: 'Caractères (croissant)' },
+  { value: 'length_desc', label: 'Caractères (décroissant)' },
+  { value: 'stars_desc', label: 'Difficulté (* ↓)' },
+  { value: 'stars_asc', label: 'Difficulté (* ↑)' },
+];
+
+const SCRIPT_OPTIONS: Array<DarkSelectOption<ScriptFilter>> = [
+  { value: 'all', label: 'Tous' },
+  { value: 'kanji', label: 'Kanji pur' },
+  { value: 'hiragana', label: 'Hiragana pur' },
+  { value: 'katakana', label: 'Katakana pur' },
+  { value: 'mixed', label: 'Mixte' },
+];
+
+const STATUS_OPTIONS: Array<DarkSelectOption<StatusFilter>> = [
+  { value: 'all', label: 'Tous' },
+  { value: 'unstarred', label: 'Sans étoile (0*)' },
+  { value: 'hard', label: 'Difficiles (1* et +)' },
+  { value: 'very_hard', label: 'Très difficiles (3* et +)' },
+  { value: 'bookmarked', label: 'Marque-pages uniquement' },
+];
+
+const BATCH_OPTIONS: Array<DarkSelectOption<string>> = [
+  { value: 'all', label: 'Tout' },
+  { value: '15', label: '15 mots' },
+  { value: '30', label: '30 mots' },
+  { value: '50', label: '50 mots' },
+];
 
 interface FilterToolbarProps {
   filter: FilterState;
@@ -28,8 +64,12 @@ interface FilterToolbarProps {
   categoryFamilies: CategoryFamilyGroup[];
   hasRevealableReadings: boolean;
   allReadingsRevealed: boolean;
+  wordActionMode: WordActionMode;
+  reverseMode: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
   onUpdateFilter: (patch: Partial<FilterState>) => void;
+  onChangeWordActionMode: (mode: WordActionMode) => void;
+  onToggleReverseMode: () => void;
   onToggleShuffle: () => void;
   onReshuffle: () => void;
   onResetFilters: () => void;
@@ -44,8 +84,12 @@ export function FilterToolbar({
   categoryFamilies,
   hasRevealableReadings,
   allReadingsRevealed,
+  wordActionMode,
+  reverseMode,
   searchInputRef,
   onUpdateFilter,
+  onChangeWordActionMode,
+  onToggleReverseMode,
   onToggleShuffle,
   onReshuffle,
   onResetFilters,
@@ -59,7 +103,7 @@ export function FilterToolbar({
     filter.sort !== 'original' ||
     filter.script !== 'all' ||
     filter.status !== 'all' ||
-    filter.category !== 'all' ||
+    filter.categories.length > 0 ||
     filter.batchLimit !== 'all';
 
   return (
@@ -77,7 +121,7 @@ export function FilterToolbar({
               type="text"
               value={filter.search}
               onChange={(e) => onUpdateFilter({ search: e.target.value })}
-              placeholder="Rechercher un mot, furigana ou romaji..."
+              placeholder="Rechercher un mot, furigana, romaji ou traduction... (/)"
               aria-label="Rechercher un mot, furigana ou romaji"
               className="font-jp min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] py-1.5 pl-8 pr-8 text-sm text-[#e4e4e4] placeholder-[#6e6e6e] focus:border-[#007acc] focus:outline-none sm:min-h-[34px]"
             />
@@ -154,157 +198,146 @@ export function FilterToolbar({
             </button>
           </div>
 
-          {/* Sort Order */}
-          <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+          {/* Sort Order (Custom Dark Select) */}
+          <div className="flex items-center gap-1.5 text-xs text-[#969696]">
             <span className="shrink-0">Tri :</span>
-            <select
+            <DarkSelect
               value={filter.sort}
+              options={SORT_OPTIONS}
               disabled={filter.shuffle}
-              onChange={(e) =>
-                onUpdateFilter({ sort: e.target.value as SortOrder })
-              }
-              aria-label="Ordre de tri"
-              className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none disabled:opacity-50 sm:min-h-[32px] md:w-auto"
-            >
-              <option value="original">Ordre d’origine</option>
-              <option value="length_asc">Caractères (croissant)</option>
-              <option value="length_desc">Caractères (décroissant)</option>
-              <option value="stars_desc">Difficulté (* ↓)</option>
-              <option value="stars_asc">Difficulté (* ↑)</option>
-            </select>
-          </label>
+              ariaLabel="Ordre de tri"
+              onChange={(sort) => onUpdateFilter({ sort })}
+            />
+          </div>
 
-          {/* Script Filter */}
-          <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+          {/* Script Filter (Custom Dark Select) */}
+          <div className="flex items-center gap-1.5 text-xs text-[#969696]">
             <span className="shrink-0">Écriture :</span>
-            <select
+            <DarkSelect
               value={filter.script}
-              onChange={(e) =>
-                onUpdateFilter({ script: e.target.value as ScriptFilter })
-              }
-              aria-label="Système d'écriture"
-              className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
-            >
-              <option value="all">Tous</option>
-              <option value="kanji">Kanji pur</option>
-              <option value="hiragana">Hiragana pur</option>
-              <option value="katakana">Katakana pur</option>
-              <option value="mixed">Mixte</option>
-            </select>
-          </label>
+              options={SCRIPT_OPTIONS}
+              ariaLabel="Système d'écriture"
+              onChange={(script) => onUpdateFilter({ script })}
+            />
+          </div>
 
-          {/* Status Filter */}
-          <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+          {/* Status Filter (Custom Dark Select) */}
+          <div className="flex items-center gap-1.5 text-xs text-[#969696]">
             <span className="shrink-0">Statut :</span>
-            <select
+            <DarkSelect
               value={filter.status}
-              onChange={(e) =>
-                onUpdateFilter({ status: e.target.value as StatusFilter })
-              }
-              aria-label="Statut"
-              className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
-            >
-              <option value="all">Tous</option>
-              <option value="unstarred">Sans étoile (0*)</option>
-              <option value="hard">Difficiles (1* et +)</option>
-              <option value="very_hard">Très difficiles (3* et +)</option>
-              <option value="bookmarked">Marque-pages uniquement</option>
-            </select>
-          </label>
+              options={STATUS_OPTIONS}
+              ariaLabel="Statut"
+              onChange={(status) => onUpdateFilter({ status })}
+            />
+          </div>
 
-          {/* Category Family Filter */}
+          {/* Category Hierarchical Checkbox Dropdown */}
           {categoryFamilies.length > 0 && (
-            <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+            <div className="flex items-center gap-1.5 text-xs text-[#969696]">
               <span className="shrink-0">Catégorie :</span>
-              <select
-                value={filter.category}
-                onChange={(e) =>
-                  onUpdateFilter({ category: e.target.value as CategoryFilter })
-                }
-                aria-label="Catégorie"
-                className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
-              >
-                <option value="all">Toutes</option>
-                {categoryFamilies.map((family) => {
-                  if (family.id === 'uncategorized') {
-                    return (
-                      <option key={family.id} value={family.allValue}>
-                        {family.label} ({family.count})
-                      </option>
-                    );
-                  }
-                  const hasSingleSameNameSub =
-                    family.subcategories.length === 1 &&
-                    family.subcategories[0]?.label.toLowerCase() ===
-                      family.label.toLowerCase().replace(/s$/, '');
-                  if (
-                    family.subcategories.length === 0 ||
-                    hasSingleSameNameSub
-                  ) {
-                    return (
-                      <option key={family.id} value={family.allValue}>
-                        {family.label} ({family.count})
-                      </option>
-                    );
-                  }
-                  return (
-                    <optgroup key={family.id} label={family.label}>
-                      <option value={family.allValue}>
-                        {family.allLabel} ({family.count})
-                      </option>
-                      {family.subcategories.map((sub) => (
-                        <option key={sub.value} value={sub.value}>
-                          ↳ {sub.label} ({sub.count})
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-            </label>
+              <CategoryFilterDropdown
+                categoryFamilies={categoryFamilies}
+                selected={filter.categories}
+                onChange={(categories) => onUpdateFilter({ categories })}
+              />
+            </div>
           )}
 
-          {/* Batch Selector */}
-          <label className="flex items-center gap-1.5 text-xs text-[#969696]">
+          {/* Batch Selector (Custom Dark Select) */}
+          <div className="flex items-center gap-1.5 text-xs text-[#969696]">
             <span className="shrink-0">Lot :</span>
-            <select
+            <DarkSelect
               value={String(filter.batchLimit)}
-              onChange={(e) => {
-                const v = e.target.value;
+              options={BATCH_OPTIONS}
+              ariaLabel="Taille du lot"
+              onChange={(v) => {
                 const batchLimit: BatchLimit =
                   v === 'all' ? 'all' : (Number(v) as 15 | 30 | 50);
                 onUpdateFilter({ batchLimit, batchPage: 1 });
               }}
-              aria-label="Taille du lot"
-              className="min-h-[40px] w-full border border-[#3e3e42] bg-[#1e1e1e] px-2 py-1 text-xs text-[#e4e4e4] focus:border-[#007acc] focus:outline-none sm:min-h-[32px] md:w-auto"
-            >
-              <option value="all">Tout</option>
-              <option value="15">15 mots</option>
-              <option value="30">30 mots</option>
-              <option value="50">50 mots</option>
-            </select>
-          </label>
+            />
+          </div>
 
-          {/* Global Toggle: Coupled Furigana + Romaji */}
+          {/* Click / Enter Action Mode Toggle: Jisho vs Translations */}
+          <div
+            className="flex items-center gap-1.5 text-xs text-[#969696]"
+            role="group"
+            aria-label="Action au clic et Entrée sur un mot"
+          >
+            <span className="shrink-0">Clic/Entrée :</span>
+            <div className="flex flex-1 border border-[#3e3e42] bg-[#1e1e1e] md:flex-initial">
+              <button
+                type="button"
+                aria-pressed={wordActionMode === 'jisho'}
+                onClick={() => onChangeWordActionMode('jisho')}
+                title="Clic ou Entrée ouvre la fiche Jisho"
+                className={`flex min-h-[40px] flex-1 items-center justify-center gap-1 px-2 text-xs font-medium transition-colors sm:min-h-[30px] md:flex-initial ${
+                  wordActionMode === 'jisho'
+                    ? 'bg-[#094771] text-white'
+                    : 'text-[#969696] hover:bg-[#2d2d30] hover:text-[#e4e4e4]'
+                }`}
+              >
+                <ExternalLink className="h-3 w-3" />
+                <span>Jisho</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={wordActionMode === 'translations'}
+                onClick={() => onChangeWordActionMode('translations')}
+                title="Clic ou Entrée affiche les traductions du JSON"
+                className={`flex min-h-[40px] flex-1 items-center justify-center gap-1 border-l border-[#3e3e42] px-2 text-xs font-medium transition-colors sm:min-h-[30px] md:flex-initial ${
+                  wordActionMode === 'translations'
+                    ? 'bg-[#094771] text-white'
+                    : 'text-[#969696] hover:bg-[#2d2d30] hover:text-[#e4e4e4]'
+                }`}
+              >
+                <Languages className="h-3 w-3" />
+                <span>Traductions</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Reverse Mode Toggle */}
+          <button
+            type="button"
+            onClick={onToggleReverseMode}
+            aria-pressed={reverseMode}
+            title="Mode Reverse : afficher les traductions en premier et retrouver le mot japonais (V)"
+            className={`flex min-h-[40px] items-center justify-center gap-1.5 border px-2.5 text-xs font-medium transition-colors sm:min-h-[32px] ${
+              reverseMode
+                ? 'border-[#3794ff] bg-[#094771] text-white'
+                : 'border-[#3e3e42] bg-[#2d2d30] text-[#cccccc] hover:bg-[#3e3e42]'
+            }`}
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            <span>Reverse</span>
+          </button>
+
+          {/* Global Toggle: Coupled Furigana + Romaji (or Japanese words in Reverse mode) */}
           <button
             type="button"
             onClick={onToggleAllReadings}
-            disabled={!hasRevealableReadings}
+            disabled={!reverseMode && !hasRevealableReadings}
             aria-pressed={allReadingsRevealed}
             title={
-              hasRevealableReadings
+              reverseMode
                 ? allReadingsRevealed
-                  ? 'Masquer furigana et romaji pour tous les mots affichés'
-                  : 'Afficher furigana et romaji pour tous les mots affichés'
-                : 'Aucune lecture (furigana/romaji) disponible dans cette vue'
+                  ? 'Masquer tous les mots japonais affichés'
+                  : 'Révéler tous les mots japonais affichés'
+                : hasRevealableReadings
+                  ? allReadingsRevealed
+                    ? 'Masquer furigana et romaji pour tous les mots affichés'
+                    : 'Afficher furigana et romaji pour tous les mots affichés'
+                  : 'Aucune lecture (furigana/romaji) disponible dans cette vue'
             }
             className={`flex min-h-[40px] items-center justify-center gap-1.5 border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[32px] ${
-              allReadingsRevealed && hasRevealableReadings
+              allReadingsRevealed && (reverseMode || hasRevealableReadings)
                 ? 'border-[#007acc] bg-[#094771] text-white'
                 : 'border-[#3e3e42] bg-[#2d2d30] text-[#cccccc] hover:bg-[#3e3e42]'
             }`}
           >
-            {allReadingsRevealed && hasRevealableReadings ? (
+            {allReadingsRevealed && (reverseMode || hasRevealableReadings) ? (
               <>
                 <EyeOff className="h-3.5 w-3.5" />
                 <span>Tout masquer</span>

@@ -1,17 +1,30 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { detectRepoFromLocation } from '../utils/japanese';
 
 interface LoginScreenProps {
   loading: boolean;
   error: string | null;
+  initialRepo?: string;
   onConnect: (owner: string, repo: string, token: string) => void;
 }
 
-export function LoginScreen({ loading, error, onConnect }: LoginScreenProps) {
-  const [repoInput, setRepoInput] = useState(() =>
-    detectRepoFromLocation(window.location.hostname, window.location.pathname),
+export function LoginScreen({
+  loading,
+  error,
+  initialRepo,
+  onConnect,
+}: LoginScreenProps) {
+  const [repoInput, setRepoInput] = useState(
+    () =>
+      initialRepo ||
+      detectRepoFromLocation(window.location.hostname, window.location.pathname),
   );
+  useEffect(() => {
+    if (initialRepo) {
+      setRepoInput((prev) => prev || initialRepo);
+    }
+  }, [initialRepo]);
   const [tokenInput, setTokenInput] = useState('');
   const [showToken, setShowToken] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -143,7 +156,8 @@ export function LoginScreen({ loading, error, onConnect }: LoginScreenProps) {
           <div className="flex items-start gap-2 text-[#a0a0a0]">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#89d185]" />
             <span>
-              <strong>RAM uniquement :</strong> le token reste en mémoire vive et n’est jamais écrit dans le navigateur (zéro localStorage / IndexedDB).
+              <strong>Session persistante locale :</strong> le token est conservé dans{' '}
+              <code className="font-mono-ui text-[#cccccc]">localStorage</code> sur ce navigateur pour éviter de vous reconnecter, et purgé à la déconnexion ou en cas d’erreur 401. Utilisez un Fine-Grained Token limité au seul dépôt cible avec une date d’expiration.
             </span>
           </div>
           <p>

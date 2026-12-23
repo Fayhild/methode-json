@@ -18,9 +18,11 @@ import { countCountableWords, groupKnownWordsByDeck } from '../utils/vocabState'
 interface KnownViewProps {
   knownWords: string[];
   sources: SourceFile[];
+  workFiles: Record<string, string[]>;
   metaByWord: Record<string, VocabEntry>;
-  onRestore: (word: string) => void;
-  onRestoreDeck: (words: string[], deckLabel: string) => void;
+  metaByDeck: Record<string, Record<string, VocabEntry>>;
+  onRestore: (word: string, sourceFilename: string) => void;
+  onRestoreDeck: (words: string[], deckLabel: string, sourceFilename: string) => void;
   onRestoreAll: () => void;
   onOpenJisho: (word: string) => void;
 }
@@ -28,7 +30,9 @@ interface KnownViewProps {
 export function KnownView({
   knownWords,
   sources,
+  workFiles,
   metaByWord,
+  metaByDeck,
   onRestore,
   onRestoreDeck,
   onRestoreAll,
@@ -36,6 +40,7 @@ export function KnownView({
 }: KnownViewProps) {
   const [search, setSearch] = useState('');
   const [collapsedDecks, setCollapsedDecks] = useState<Set<string>>(() => new Set());
+  // Keyed by `${filename}::${word}` so readings stay isolated per deck
   const [revealedWords, setRevealedWords] = useState<Set<string>>(() => new Set());
 
   const totalCountableKnown = useMemo(
@@ -44,18 +49,25 @@ export function KnownView({
   );
 
   const grouped = useMemo(
-    () => groupKnownWordsByDeck(knownWords, sources),
-    [knownWords, sources],
+    () => groupKnownWordsByDeck(knownWords, sources, workFiles),
+    [knownWords, sources, workFiles],
+  );
+
+  const getWordMeta = useCallback(
+    (filename: string, word: string): VocabEntry | undefined =>
+      metaByDeck[filename]?.[word] ?? metaByWord[word],
+    [metaByDeck, metaByWord],
   );
 
   const filteredGroups = useMemo(() => {
     const q = search.trim().toLowerCase();
     return grouped.groups
       .map((group) => {
+        const deckMeta = metaByDeck[group.filename] ?? metaByWord;
         const visibleWords = !q
           ? group.words
           : group.words.filter((w) => {
-              const meta = metaByWord[w];
+              const meta = getWordMeta(group.filename, w);
               const furigana = meta?.furigana ?? '';
               const romaji = meta?.romaji ?? '';
               return (
@@ -66,39 +78,39 @@ export function KnownView({
             });
         return {
           ...group,
-          totalCountable: countCountableWords(group.words, metaByWord),
+          totalCountable: countCountableWords(group.words, deckMeta),
           visibleWords,
-          visibleCountable: countCountableWords(visibleWords, metaByWord),
+          visibleCountable: countCountableWords(visibleWords, deckMeta),
         };
       })
       .filter((g) => g.visibleWords.length > 0);
-  }, [grouped.groups, search, metaByWord]);
+  }, [grouped.groups, search, metaByDeck, metaByWord, getWordMeta]);
 
-  const revealableVisibleWords = useMemo(() => {
-    const set = new Set<string>();
+  const revealableVisibleKeys = useMemo(() => {
+    const keys: string[] = [];
     for (const group of filteredGroups) {
       for (const word of group.visibleWords) {
-        const meta = metaByWord[word];
+        const meta = getWordMeta(group.filename, word);
         if (meta?.furigana || meta?.romaji) {
-          set.add(word);
+          keys.push(`${group.filename}::${word}`);
         }
       }
     }
-    return [...set];
-  }, [filteredGroups, metaByWord]);
+    return keys;
+  }, [filteredGroups, getWordMeta]);
 
-  const hasRevealableReadings = revealableVisibleWords.length > 0;
+  const hasRevealableReadings = revealableVisibleKeys.length > 0;
   const allReadingsRevealed =
     hasRevealableReadings &&
-    revealableVisibleWords.every((word) => revealedWords.has(word));
+    revealableVisibleKeys.every((key) => revealedWords.has(key));
 
-  const handleToggleReading = useCallback((word: string) => {
+  const handleToggleReading = useCallback((key: string) => {
     setRevealedWords((prev) => {
       const next = new Set(prev);
-      if (next.has(word)) {
-        next.delete(word);
+      if (next.has(key)) {
+        next.delete(key);
       } else {
-        next.add(word);
+        next.add(key);
       }
       return next;
     });
@@ -109,13 +121,13 @@ export function KnownView({
     setRevealedWords((prev) => {
       const next = new Set(prev);
       if (allReadingsRevealed) {
-        for (const w of revealableVisibleWords) next.delete(w);
+        for (const k of revealableVisibleKeys) next.delete(k);
       } else {
-        for (const w of revealableVisibleWords) next.add(w);
+        for (const k of revealableVisibleKeys) next.add(k);
       }
       return next;
     });
-  }, [hasRevealableReadings, allReadingsRevealed, revealableVisibleWords]);
+  }, [hasRevealableReadings, allReadingsRevealed, revealableVisibleKeys]);
 
   const toggleCollapse = useCallback((filename: string) => {
     setCollapsedDecks((prev) => {
@@ -141,8 +153,7 @@ export function KnownView({
             {totalCountableKnown > 1 ? 's' : ''}
             {grouped.sharedWordCount > 0 && (
               <span className="ml-2 text-[#969696]">
-                · {grouped.sharedWordCount} partagé
-                {grouped.sharedWordCount > 1 ? 's' : ''} entre plusieurs decks
+                · {grouped.sharedWordCount} acquis dans plusieurs decks
               </span>
             )}
           </p>
@@ -262,7 +273,9 @@ export function KnownView({
 
                   <button
                     type="button"
-                    onClick={() => onRestoreDeck(group.words, group.label)}
+                    onClick={() =>
+                      onRestoreDeck(group.words, group.label, group.filename)
+                    }
                     aria-label={`Restaurer tout le deck ${group.label}`}
                     className="flex min-h-[36px] shrink-0 items-center gap-1.5 border border-[#3e3e42] bg-[#2d2d30] px-2.5 text-xs text-[#cccccc] hover:border-[#007acc] hover:bg-[#094771] hover:text-white sm:min-h-[32px]"
                   >
@@ -275,11 +288,12 @@ export function KnownView({
                 {!isCollapsed && (
                   <div className="divide-y divide-[#2a2d2e]">
                     {group.visibleWords.map((word) => {
-                      const meta = metaByWord[word];
+                      const revealKey = `${group.filename}::${word}`;
+                      const meta = getWordMeta(group.filename, word);
                       const furigana = meta?.furigana ?? '';
                       const romaji = meta?.romaji ?? '';
                       const hasReading = Boolean(furigana || romaji);
-                      const showReading = hasReading && revealedWords.has(word);
+                      const showReading = hasReading && revealedWords.has(revealKey);
                       const allDeckLabels = grouped.otherDecksByWord[word];
                       const otherLabels = allDeckLabels
                         ? allDeckLabels.filter((lbl) => lbl !== group.label)
@@ -305,7 +319,7 @@ export function KnownView({
                                   {furigana}
                                 </span>
                               )}
-                              <span className="break-words text-xl font-medium sm:text-2xl">
+                              <span className="break-normal text-xl font-medium sm:text-2xl">
                                 {showReading && romaji
                                   ? `${word} - ${romaji}`
                                   : word}
@@ -315,9 +329,9 @@ export function KnownView({
                             {otherLabels.length > 0 && (
                               <span
                                 className="shrink-0 border border-[#3e3e42] bg-[#252526] px-1.5 py-0.5 text-[10px] text-[#969696]"
-                                title={`Également présent dans : ${otherLabels.join(', ')}`}
+                                title={`Également acquis dans : ${otherLabels.join(', ')}`}
                               >
-                                aussi : {otherLabels.join(', ')}
+                                aussi acquis : {otherLabels.join(', ')}
                               </span>
                             )}
 
@@ -334,7 +348,7 @@ export function KnownView({
                           <div className="flex shrink-0 items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => handleToggleReading(word)}
+                              onClick={() => handleToggleReading(revealKey)}
                               disabled={!hasReading}
                               aria-pressed={showReading}
                               aria-label={
@@ -374,7 +388,7 @@ export function KnownView({
 
                             <button
                               type="button"
-                              onClick={() => onRestore(word)}
+                              onClick={() => onRestore(word, group.filename)}
                               className="flex min-h-[44px] items-center gap-1.5 border border-[#3e3e42] bg-[#252526] px-3 text-xs text-[#cccccc] hover:border-[#007acc] hover:bg-[#094771] hover:text-white sm:min-h-[34px]"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />

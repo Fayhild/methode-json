@@ -192,4 +192,57 @@ describe('GitHub API sync layer', () => {
     );
     expect(JSON.parse(serialized)).toEqual(['学校*', '川']);
   });
+
+  it('parses translations sorted by rank with optional approx_weight_pct and round-trips cleanly', () => {
+    const raw = JSON.stringify(
+      [
+        {
+          word: '寝る',
+          furigana: 'ねる',
+          romaji: 'neru',
+          categories: ['verbe -ru'],
+          translations: [
+            { rank: 2, en: 'to go to bed', approx_weight_pct: 21.9 },
+            { rank: 1, en: 'to sleep (lying down)', approx_weight_pct: 43.8 },
+            { rank: 3, en: 'to lie down' },
+          ],
+        },
+        {
+          word: '学校',
+          furigana: 'がっこう',
+          romaji: 'gakkou',
+          categories: ['nom'],
+        },
+      ],
+      null,
+      2,
+    );
+
+    const parsed = parseVocabArrayJson(raw, 'source/jlptn5.json');
+    expect(parsed.entries[0]?.translations).toEqual([
+      { rank: 1, en: 'to sleep (lying down)', approx_weight_pct: 43.8 },
+      { rank: 2, en: 'to go to bed', approx_weight_pct: 21.9 },
+      { rank: 3, en: 'to lie down' },
+    ]);
+    expect(parsed.entries[1]?.translations).toBeUndefined();
+
+    const serialized = serializeWorkFileContent(
+      ['寝る*', '学校'],
+      {
+        format: 'object',
+        indent: '  ',
+        entryTemplates: parsed.entryTemplates,
+      },
+      parsed.entries,
+    );
+    const roundTripped = JSON.parse(serialized) as Array<Record<string, unknown>>;
+    expect(roundTripped[0]?.word).toBe('寝る*');
+    expect(roundTripped[0]?.translations).toEqual([
+      { rank: 1, en: 'to sleep (lying down)', approx_weight_pct: 43.8 },
+      { rank: 2, en: 'to go to bed', approx_weight_pct: 21.9 },
+      { rank: 3, en: 'to lie down' },
+    ]);
+    // Entry without translations must NOT gain a noisy empty translations array
+    expect('translations' in (roundTripped[1] ?? {})).toBe(false);
+  });
 });

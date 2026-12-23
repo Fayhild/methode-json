@@ -186,3 +186,79 @@ export function matchesCategoryFilter(
   // Direct category name fallback if ever passed raw
   return categories.includes(filter);
 }
+
+export function matchesCategorySelection(
+  categories: string[],
+  selectedFilters: CategoryFilter[],
+): boolean {
+  if (!selectedFilters || selectedFilters.length === 0) return true;
+  if (selectedFilters.includes('all')) return true;
+  return selectedFilters.some((token) => matchesCategoryFilter(categories, token));
+}
+
+export function isSingleLeafFamily(group: CategoryFamilyGroup): boolean {
+  if (group.id === 'uncategorized') return true;
+  if (group.subcategories.length === 0) return true;
+  return (
+    group.subcategories.length === 1 &&
+    group.subcategories[0]?.label.toLowerCase() ===
+      group.label.toLowerCase().replace(/s$/, '')
+  );
+}
+
+export function getFamilySelectionTokens(group: CategoryFamilyGroup): string[] {
+  if (isSingleLeafFamily(group)) {
+    return [group.allValue];
+  }
+  return group.subcategories.map((sub) => sub.value);
+}
+
+export function getFamilyCheckState(
+  group: CategoryFamilyGroup,
+  selected: string[],
+): 'none' | 'some' | 'all' {
+  const tokens = getFamilySelectionTokens(group);
+  if (tokens.length === 0) return 'none';
+  const selectedSet = new Set(selected);
+  if (selectedSet.has(group.allValue)) return 'all';
+  let matchCount = 0;
+  for (const token of tokens) {
+    if (selectedSet.has(token)) matchCount++;
+  }
+  if (matchCount === 0) return 'none';
+  return matchCount === tokens.length ? 'all' : 'some';
+}
+
+export function toggleFamilySelection(
+  group: CategoryFamilyGroup,
+  selected: string[],
+): string[] {
+  const tokens = getFamilySelectionTokens(group);
+  const state = getFamilyCheckState(group, selected);
+  const tokenSet = new Set([group.allValue, ...tokens]);
+  const withoutFamily = selected.filter((t) => !tokenSet.has(t));
+  if (state === 'all') {
+    return withoutFamily;
+  }
+  return [...withoutFamily, ...tokens];
+}
+
+export function toggleSubcategorySelection(
+  group: CategoryFamilyGroup,
+  subValue: string,
+  selected: string[],
+): string[] {
+  const selectedSet = new Set(selected);
+  if (selectedSet.has(group.allValue)) {
+    // Expand whole family into subcategories, then uncheck the clicked one
+    const expanded = getFamilySelectionTokens(group).filter((t) => t !== subValue);
+    return [
+      ...selected.filter((t) => t !== group.allValue),
+      ...expanded,
+    ];
+  }
+  if (selectedSet.has(subValue)) {
+    return selected.filter((t) => t !== subValue);
+  }
+  return [...selected, subValue];
+}

@@ -163,7 +163,7 @@ export function Header({
           <button
             type="button"
             onClick={onDisconnect}
-            title="Déconnexion (vider la mémoire)"
+            title="Déconnexion (supprimer le token local et vider la mémoire)"
             aria-label="Déconnexion"
             className="flex min-h-[40px] min-w-[40px] items-center justify-center border border-[#3e3e42] bg-[#2d2d30] text-[#cccccc] hover:bg-[#4b2323] hover:text-[#f8b4b4] sm:min-h-[34px] sm:min-w-[34px]"
           >

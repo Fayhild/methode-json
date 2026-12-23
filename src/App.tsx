@@ -23,6 +23,8 @@ import type {
   ToastMessage,
   ViewMode,
   VocabDataSnapshot,
+  VocabEntry,
+  WordActionMode,
   WorkFileState,
 } from './types';
 import { buildCategoryFamilyGroups } from './utils/categories';
@@ -32,6 +34,11 @@ import {
   serializeJsonArray,
   serializeJsonObject,
 } from './utils/japanese';
+import {
+  clearStoredSession,
+  loadStoredSession,
+  saveStoredSession,
+} from './utils/sessionStorage';
 import {
   adjustWordStars,
   buildGlobalWordMetadataMap,
@@ -46,8 +53,18 @@ import {
   markWordAsKnown,
   restoreKnownWord,
   restoreKnownWords,
+  setWordStars,
   toggleWordBookmark,
 } from './utils/vocabState';
+
+const STAR_INPUT_DEBOUNCE_MS = 550;
+
+interface PendingStarBuffer {
+  digits: string;
+  filename: string;
+  originalIndex: number;
+  base: string;
+}
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -75,8 +92,9 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 export function App() {
-  // RAM-only session & GitHub metadata
+  // Session persisted in localStorage (cleared on logout / 401; never logged)
   const [session, setSession] = useState<RepoSession | null>(null);
+  const [initialRepo, setInitialRepo] = useState<string>('');
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
 
@@ -96,17 +114,34 @@ export function App() {
   });
   const [undoStack, setUndoStack] = useState<VocabDataSnapshot[]>([]);
 
+  // Latest snapshot ref for safe timer flushes (avoids nested setState in StrictMode)
+  const snapshotRef = useRef<VocabDataSnapshot>(snapshot);
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
+
   // Navigation & View state
   const [activeTab, setActiveTab] = useState<ActiveTab>({ kind: 'known' });
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [wordActionMode, setWordActionMode] = useState<WordActionMode>('jisho');
+  const [reverseMode, setReverseMode] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [filter, setFilter] = useState<FilterState>(() =>
     createDefaultFilterState(),
   );
-  // Coupled furigana + romaji visibility (hidden by default; zero spoiler)
+  // Coupled furigana + romaji visibility (or revealed word in reverse mode; hidden by default)
   const [revealedWords, setRevealedWords] = useState<Set<string>>(
     () => new Set(),
   );
+  // Inline translations visibility (when toggled in translations mode or with 'T')
+  const [shownTranslations, setShownTranslations] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  // Numeric star input buffer
+  const [pendingStarsInput, setPendingStarsInput] = useState<string | null>(null);
+  const starBufferRef = useRef<PendingStarBuffer | null>(null);
+  const starTimerRef = useRef<number | null>(null);
 
   // Save / Reload / Modal / Toast state
   const [saving, setSaving] = useState(false);
@@ -132,6 +167,63 @@ export function App() {
     [],
   );
 
+  const cancelStarBuffer = useCallback(() => {
+    if (starTimerRef.current !== null) {
+      window.clearTimeout(starTimerRef.current);
+      starTimerRef.current = null;
+    }
+    starBufferRef.current = null;
+    setPendingStarsInput(null);
+  }, []);
+
+  const commitSnapshotWithUndo = useCallback(
+    (prev: VocabDataSnapshot, next: VocabDataSnapshot) => {
+      snapshotRef.current = next;
+      setUndoStack((stack) => [...stack.slice(-99), prev]);
+      setSnapshot(next);
+    },
+    [],
+  );
+
+  const flushStarBuffer = useCallback((): VocabDataSnapshot => {
+    if (starTimerRef.current !== null) {
+      window.clearTimeout(starTimerRef.current);
+      starTimerRef.current = null;
+    }
+    const pending = starBufferRef.current;
+    starBufferRef.current = null;
+    setPendingStarsInput(null);
+    if (!pending) return snapshotRef.current;
+
+    const value = Number.parseInt(pending.digits, 10);
+    if (!Number.isFinite(value) || value < 0) return snapshotRef.current;
+
+    const prev = snapshotRef.current;
+    const next = setWordStars(
+      prev,
+      pending.filename,
+      pending.originalIndex,
+      value,
+    );
+    if (!next) return prev;
+
+    commitSnapshotWithUndo(prev, next);
+    showToast(`« ${pending.base} » → ${Math.min(999, value)} étoile${value > 1 ? 's' : ''}`);
+    return next;
+  }, [commitSnapshotWithUndo, showToast]);
+
+  // Clear pending timers on unmount
+  useEffect(() => {
+    return () => {
+      if (starTimerRef.current !== null) {
+        window.clearTimeout(starTimerRef.current);
+      }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const dirtyState = useMemo(
     () => computeDirtyState(snapshot, savedSnapshot),
     [snapshot, savedSnapshot],
@@ -150,6 +242,7 @@ export function App() {
 
   const applyWorkspaceData = useCallback(
     (loaded: Awaited<ReturnType<typeof loadAndSyncWorkspace>>) => {
+      cancelStarBuffer();
       const workMap: Record<string, string[]> = {};
       for (const wf of loaded.workFiles) {
         workMap[wf.filename] = [...wf.words];
@@ -160,6 +253,7 @@ export function App() {
         bookmarks: { ...loaded.bookmarks },
       };
 
+      snapshotRef.current = cloneSnapshot(initialSnapshot);
       setSources(loaded.sources);
       setWorkFilesMeta(loaded.workFiles);
       setSnapshot(cloneSnapshot(initialSnapshot));
@@ -179,9 +273,50 @@ export function App() {
       });
       setActiveIndex(0);
       setRevealedWords(new Set());
+      setShownTranslations(new Set());
     },
-    [],
+    [cancelStarBuffer],
   );
+
+  // Auto-restore session from localStorage on initial load
+  useEffect(() => {
+    const stored = loadStoredSession();
+    if (!stored) return;
+
+    let cancelled = false;
+    setInitialRepo(`${stored.owner}/${stored.repo}`);
+    setConnecting(true);
+    setConnectError(null);
+
+    loadAndSyncWorkspace(stored)
+      .then((loaded) => {
+        if (cancelled) return;
+        setSession(stored);
+        applyWorkspaceData(loaded);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (err instanceof GitHubApiError && err.status === 401) {
+          clearStoredSession();
+          setConnectError(
+            'Session expirée ou token invalide. Le token enregistré a été supprimé, veuillez vous reconnecter.',
+          );
+          return;
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Impossible de restaurer la session GitHub.';
+        setConnectError(message);
+      })
+      .finally(() => {
+        if (!cancelled) setConnecting(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyWorkspaceData]);
 
   const handleConnect = useCallback(
     async (owner: string, repo: string, token: string) => {
@@ -190,7 +325,9 @@ export function App() {
       setConnectError(null);
       try {
         const loaded = await loadAndSyncWorkspace(nextSession);
+        saveStoredSession(nextSession);
         setSession(nextSession);
+        setInitialRepo(`${owner}/${repo}`);
         applyWorkspaceData(loaded);
         if (loaded.createdFiles.length > 0) {
           showToast(
@@ -199,6 +336,9 @@ export function App() {
           );
         }
       } catch (err) {
+        if (err instanceof GitHubApiError && err.status === 401) {
+          clearStoredSession();
+        }
         const message =
           err instanceof Error
             ? err.message
@@ -228,6 +368,14 @@ export function App() {
       applyWorkspaceData(loaded);
       showToast('Dépôt rechargé depuis GitHub', 'success');
     } catch (err) {
+      if (err instanceof GitHubApiError && err.status === 401) {
+        clearStoredSession();
+        setSyncError(
+          'Token GitHub invalide ou expiré (401). Le token local a été supprimé — reconnectez-vous après avoir sauvegardé vos changements.',
+        );
+        showToast('Token invalide ou expiré (401)', 'error');
+        return;
+      }
       const message =
         err instanceof Error ? err.message : 'Erreur lors du rechargement.';
       setSyncError(message);
@@ -246,34 +394,52 @@ export function App() {
     ) {
       return;
     }
+    cancelStarBuffer();
+    clearStoredSession();
+    const emptySnapshot: VocabDataSnapshot = {
+      workFiles: {},
+      known: [],
+      bookmarks: {},
+    };
+    snapshotRef.current = emptySnapshot;
     setSession(null);
     setSources([]);
     setWorkFilesMeta([]);
-    setSnapshot({ workFiles: {}, known: [], bookmarks: {} });
-    setSavedSnapshot({ workFiles: {}, known: [], bookmarks: {} });
+    setSnapshot(emptySnapshot);
+    setSavedSnapshot(emptySnapshot);
     setUndoStack([]);
     setSyncError(null);
     setConnectError(null);
     setFilter(createDefaultFilterState());
     setRevealedWords(new Set());
-  }, [dirtyState.hasUnsavedChanges]);
+    setShownTranslations(new Set());
+    setReverseMode(false);
+    setWordActionMode('jisho');
+  }, [dirtyState.hasUnsavedChanges, cancelStarBuffer]);
 
-  // Global & active deck metadata maps
+  // Global & per-deck metadata maps
   const globalMetaByWord = useMemo(
     () => buildGlobalWordMetadataMap(sources, workFilesMeta),
     [sources, workFilesMeta],
   );
 
+  const metaByDeck = useMemo(() => {
+    const map: Record<string, Record<string, VocabEntry>> = {};
+    const workByFile = new Map(workFilesMeta.map((w) => [w.filename, w]));
+    for (const src of sources) {
+      map[src.filename] = buildWordMetadataMap(src, workByFile.get(src.filename));
+    }
+    for (const wf of workFilesMeta) {
+      if (!map[wf.filename]) {
+        map[wf.filename] = buildWordMetadataMap(undefined, wf);
+      }
+    }
+    return map;
+  }, [sources, workFilesMeta]);
+
   // Active list words & displayed items
   const activeFilename =
     activeTab.kind === 'list' ? activeTab.filename : null;
-  const activeSource = useMemo(
-    () =>
-      activeFilename
-        ? sources.find((s) => s.filename === activeFilename)
-        : undefined,
-    [activeFilename, sources],
-  );
   const activeWorkMeta = useMemo(
     () =>
       activeFilename
@@ -281,11 +447,18 @@ export function App() {
         : undefined,
     [activeFilename, workFilesMeta],
   );
+  const activeSource = useMemo(
+    () =>
+      activeFilename
+        ? sources.find((s) => s.filename === activeFilename)
+        : undefined,
+    [activeFilename, sources],
+  );
   const activeDeckLabel = activeWorkMeta?.label ?? activeSource?.label ?? activeFilename ?? undefined;
 
   const activeMetaByWord = useMemo(
-    () => buildWordMetadataMap(activeSource, activeWorkMeta),
-    [activeSource, activeWorkMeta],
+    () => (activeFilename ? metaByDeck[activeFilename] ?? {} : {}),
+    [activeFilename, metaByDeck],
   );
 
   const activeRawWords = useMemo(() => {
@@ -330,12 +503,12 @@ export function App() {
   const revealableDisplayedWords = useMemo(() => {
     const set = new Set<string>();
     for (const item of displayedItems) {
-      if (item.furigana || item.romaji) {
+      if (reverseMode || item.furigana || item.romaji) {
         set.add(item.base);
       }
     }
     return [...set];
-  }, [displayedItems]);
+  }, [displayedItems, reverseMode]);
 
   const hasRevealableReadings = revealableDisplayedWords.length > 0;
   const allReadingsRevealed =
@@ -348,26 +521,36 @@ export function App() {
       ? 0
       : Math.min(Math.max(0, activeIndex), displayedItems.length - 1);
 
-  const pushSnapshot = useCallback((next: VocabDataSnapshot) => {
-    setSnapshot((prev) => {
-      setUndoStack((stack) => [...stack.slice(-99), prev]);
-      return next;
-    });
-  }, []);
+  const pushSnapshot = useCallback(
+    (next: VocabDataSnapshot) => {
+      const prev = snapshotRef.current;
+      commitSnapshotWithUndo(prev, next);
+    },
+    [commitSnapshotWithUndo],
+  );
 
   const handleUndo = useCallback(() => {
+    if (starBufferRef.current) {
+      cancelStarBuffer();
+      showToast('Saisie d’étoiles annulée');
+      return;
+    }
     setUndoStack((stack) => {
       if (stack.length === 0) return stack;
       const previous = stack[stack.length - 1]!;
+      snapshotRef.current = previous;
       setSnapshot(previous);
       showToast('Action annulée');
       return stack.slice(0, -1);
     });
-  }, [showToast]);
+  }, [cancelStarBuffer, showToast]);
 
   const handleSave = useCallback(async () => {
     if (!session || saving) return;
-    if (!dirtyState.hasUnsavedChanges) {
+    const effectiveSnapshot = flushStarBuffer();
+    const effectiveDirty = computeDirtyState(effectiveSnapshot, savedSnapshot);
+
+    if (!effectiveDirty.hasUnsavedChanges) {
       showToast('Aucune modification à enregistrer');
       return;
     }
@@ -378,8 +561,8 @@ export function App() {
     const sourceByFile = new Map(sources.map((s) => [s.filename, s]));
     const updates: PendingFileUpdate[] = [];
 
-    for (const filename of dirtyState.dirtyWorkFiles) {
-      const words = snapshot.workFiles[filename] ?? [];
+    for (const filename of effectiveDirty.dirtyWorkFiles) {
+      const words = effectiveSnapshot.workFiles[filename] ?? [];
       const meta = workMetaByFile.get(filename);
       const src = sourceByFile.get(filename);
       updates.push({
@@ -389,18 +572,18 @@ export function App() {
       });
     }
 
-    if (dirtyState.dirtyKnown) {
+    if (effectiveDirty.dirtyKnown) {
       updates.push({
         path: 'work/known.json',
-        content: serializeJsonArray(snapshot.known),
+        content: serializeJsonArray(effectiveSnapshot.known),
         message: 'vocab: update work/known.json',
       });
     }
 
-    if (dirtyState.dirtyBookmarks) {
+    if (effectiveDirty.dirtyBookmarks) {
       updates.push({
         path: 'work/bookmarks.json',
-        content: serializeJsonObject(snapshot.bookmarks),
+        content: serializeJsonObject(effectiveSnapshot.bookmarks),
         message: 'vocab: update work/bookmarks.json',
       });
     }
@@ -409,12 +592,20 @@ export function App() {
     setSyncError(null);
     try {
       await pushModifiedFiles(session, updates);
-      setSavedSnapshot(cloneSnapshot(snapshot));
+      setSavedSnapshot(cloneSnapshot(effectiveSnapshot));
       showToast(
         `Enregistré sur GitHub ✓ (${updates.length} fichier${updates.length > 1 ? 's' : ''})`,
         'success',
       );
     } catch (err) {
+      if (err instanceof GitHubApiError && err.status === 401) {
+        clearStoredSession();
+        const msg =
+          'Token GitHub invalide ou expiré (401). Le token local a été supprimé. Vos modifications restent en mémoire.';
+        setSyncError(msg);
+        showToast('Token invalide ou expiré (401)', 'error');
+        return;
+      }
       const message =
         err instanceof GitHubApiError
           ? err.message
@@ -427,10 +618,10 @@ export function App() {
   }, [
     session,
     saving,
-    dirtyState,
+    flushStarBuffer,
+    savedSnapshot,
     workFilesMeta,
     sources,
-    snapshot,
     showToast,
   ]);
 
@@ -443,6 +634,37 @@ export function App() {
       showToast(`« ${baseWord} » copié + Jisho ouvert`);
     },
     [showToast],
+  );
+
+  const handleToggleTranslation = useCallback(
+    (item: DisplayedWord, index?: number) => {
+      if (index !== undefined) setActiveIndex(index);
+      setShownTranslations((prev) => {
+        const next = new Set(prev);
+        if (next.has(item.base)) {
+          next.delete(item.base);
+        } else {
+          next.add(item.base);
+        }
+        return next;
+      });
+      if (item.translations.length === 0) {
+        showToast(`Aucune traduction disponible pour « ${item.base} »`);
+      }
+    },
+    [showToast],
+  );
+
+  const handleWordPrimaryAction = useCallback(
+    (item: DisplayedWord, index?: number) => {
+      if (index !== undefined) setActiveIndex(index);
+      if (wordActionMode === 'translations') {
+        handleToggleTranslation(item, index);
+        return;
+      }
+      handleOpenJisho(item.base, index);
+    },
+    [wordActionMode, handleToggleTranslation, handleOpenJisho],
   );
 
   const handleCopyAiPrompt = useCallback(
@@ -487,72 +709,127 @@ export function App() {
     });
   }, [hasRevealableReadings, allReadingsRevealed, revealableDisplayedWords]);
 
+  const handleToggleReverseMode = useCallback(() => {
+    setReverseMode((prev) => !prev);
+    setRevealedWords(new Set());
+  }, []);
+
   const handleAdjustStars = useCallback(
     (item: DisplayedWord, delta: 1 | -1, index?: number) => {
       if (!activeFilename) return;
+      flushStarBuffer();
       if (index !== undefined) setActiveIndex(index);
+      const current = snapshotRef.current;
       const next = adjustWordStars(
-        snapshot,
+        current,
         activeFilename,
         item.originalIndex,
         delta,
       );
       if (next) {
-        pushSnapshot(next);
+        commitSnapshotWithUndo(current, next);
       }
     },
-    [activeFilename, snapshot, pushSnapshot],
+    [activeFilename, flushStarBuffer, commitSnapshotWithUndo],
+  );
+
+  const handleDigitStarInput = useCallback(
+    (item: DisplayedWord, digit: string) => {
+      if (!activeFilename) return;
+      const existing = starBufferRef.current;
+      if (
+        existing &&
+        (existing.filename !== activeFilename ||
+          existing.originalIndex !== item.originalIndex)
+      ) {
+        flushStarBuffer();
+      }
+      const nextDigits =
+        starBufferRef.current &&
+        starBufferRef.current.filename === activeFilename &&
+        starBufferRef.current.originalIndex === item.originalIndex
+          ? `${starBufferRef.current.digits}${digit}`.slice(0, 3)
+          : digit;
+
+      starBufferRef.current = {
+        digits: nextDigits,
+        filename: activeFilename,
+        originalIndex: item.originalIndex,
+        base: item.base,
+      };
+      setPendingStarsInput(nextDigits);
+      if (starTimerRef.current !== null) {
+        window.clearTimeout(starTimerRef.current);
+      }
+      starTimerRef.current = window.setTimeout(() => {
+        flushStarBuffer();
+      }, STAR_INPUT_DEBOUNCE_MS);
+    },
+    [activeFilename, flushStarBuffer],
   );
 
   const handleToggleBookmark = useCallback(
     (baseWord: string, index?: number) => {
       if (!activeFilename) return;
+      flushStarBuffer();
       if (index !== undefined) setActiveIndex(index);
-      const next = toggleWordBookmark(snapshot, activeFilename, baseWord);
-      pushSnapshot(next);
+      const current = snapshotRef.current;
+      const next = toggleWordBookmark(current, activeFilename, baseWord);
+      commitSnapshotWithUndo(current, next);
     },
-    [activeFilename, snapshot, pushSnapshot],
+    [activeFilename, flushStarBuffer, commitSnapshotWithUndo],
   );
 
   const handleMarkKnown = useCallback(
     (baseWord: string, index?: number) => {
+      if (!activeFilename) return;
+      cancelStarBuffer();
       if (index !== undefined) setActiveIndex(index);
-      const next = markWordAsKnown(snapshot, baseWord);
-      pushSnapshot(next);
-      showToast(`« ${baseWord} » → known.json`);
+      const current = snapshotRef.current;
+      const next = markWordAsKnown(current, activeFilename, baseWord);
+      commitSnapshotWithUndo(current, next);
+      showToast(
+        `« ${baseWord} » → known.json (${activeDeckLabel ?? activeFilename})`,
+      );
     },
-    [snapshot, pushSnapshot, showToast],
+    [activeFilename, activeDeckLabel, cancelStarBuffer, commitSnapshotWithUndo, showToast],
   );
 
   const handleRestoreKnown = useCallback(
-    (word: string) => {
-      const { next, restoredTo } = restoreKnownWord(snapshot, word, sources);
+    (word: string, sourceFilename: string) => {
+      const { next, restoredTo } = restoreKnownWord(
+        snapshotRef.current,
+        word,
+        sources,
+        sourceFilename,
+      );
       pushSnapshot(next);
       if (restoredTo.length > 0) {
         showToast(`« ${word} » restauré dans ${restoredTo.join(', ')}`);
       } else {
         showToast(
-          `« ${word} » retiré de known.json (absent de /source/)`,
+          `« ${word} » retiré de known.json (hors source)`,
           'info',
         );
       }
     },
-    [snapshot, sources, pushSnapshot, showToast],
+    [sources, pushSnapshot, showToast],
   );
 
   const handleRestoreDeck = useCallback(
-    (words: string[], deckLabel: string) => {
+    (words: string[], deckLabel: string, sourceFilename: string) => {
       if (words.length === 0) return;
       const { next, removedCount, restoredFiles } = restoreKnownWords(
-        snapshot,
+        snapshotRef.current,
         words,
         sources,
+        sourceFilename,
       );
       if (removedCount === 0 && restoredFiles.length === 0) return;
       pushSnapshot(next);
       if (restoredFiles.length > 0) {
         showToast(
-          `${removedCount} mot${removedCount > 1 ? 's' : ''} de ${deckLabel} restauré${removedCount > 1 ? 's' : ''} (Ctrl+Z pour annuler)`,
+          `${words.length} mot${words.length > 1 ? 's' : ''} de ${deckLabel} restauré${words.length > 1 ? 's' : ''} (Ctrl+Z pour annuler)`,
           'success',
         );
       } else {
@@ -562,14 +839,15 @@ export function App() {
         );
       }
     },
-    [snapshot, sources, pushSnapshot, showToast],
+    [sources, pushSnapshot, showToast],
   );
 
   const handleRestoreAllKnown = useCallback(() => {
-    if (snapshot.known.length === 0) return;
+    const current = snapshotRef.current;
+    if (current.known.length === 0) return;
     const { next, removedCount } = restoreKnownWords(
-      snapshot,
-      snapshot.known,
+      current,
+      current.known,
       sources,
     );
     if (removedCount === 0) return;
@@ -578,24 +856,36 @@ export function App() {
       `Tous les mots connus (${removedCount}) ont été restaurés (Ctrl+Z pour annuler)`,
       'success',
     );
-  }, [snapshot, sources, pushSnapshot, showToast]);
+  }, [sources, pushSnapshot, showToast]);
 
   const handleSelectTab = useCallback(
     (tab: ActiveTab) => {
+      flushStarBuffer();
       setActiveTab(tab);
       setActiveIndex(0);
       setRevealedWords(new Set());
+      setShownTranslations(new Set());
       setFilter((prev) => ({
         ...prev,
-        category: 'all',
+        categories: [],
         batchPage: 1,
         shuffleOrder:
           tab.kind === 'list' && prev.shuffle
-            ? generateShuffleRanks(snapshot.workFiles[tab.filename]?.length ?? 0)
+            ? generateShuffleRanks(
+                snapshotRef.current.workFiles[tab.filename]?.length ?? 0,
+              )
             : prev.shuffleOrder,
       }));
     },
-    [snapshot.workFiles],
+    [flushStarBuffer],
+  );
+
+  const handleSelectIndex = useCallback(
+    (nextIdx: number) => {
+      flushStarBuffer();
+      setActiveIndex(nextIdx);
+    },
+    [flushStarBuffer],
   );
 
   const handleUpdateFilter = useCallback((patch: Partial<FilterState>) => {
@@ -607,13 +897,17 @@ export function App() {
     setActiveIndex(0);
   }, []);
 
-  const handleChangePage = useCallback((page: number) => {
-    setFilter((prev) => ({ ...prev, batchPage: page }));
-    setActiveIndex(0);
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+  const handleChangePage = useCallback(
+    (page: number) => {
+      flushStarBuffer();
+      setFilter((prev) => ({ ...prev, batchPage: page }));
+      setActiveIndex(0);
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [flushStarBuffer],
+  );
 
   const handleToggleShuffle = useCallback(() => {
     setFilter((prev) => {
@@ -665,10 +959,15 @@ export function App() {
         return;
       }
 
-      // Escape closes modal or blurs search input
+      // Escape closes modal, cancels pending numeric star input, or blurs search input
       if (e.key === 'Escape') {
         if (shortcutsOpen) {
           setShortcutsOpen(false);
+          return;
+        }
+        if (starBufferRef.current) {
+          cancelStarBuffer();
+          showToast('Saisie d’étoiles annulée');
           return;
         }
         if (isTyping && target) {
@@ -677,7 +976,16 @@ export function App() {
         }
       }
 
-      if (shortcutsOpen || isTyping) return;
+      if (isTyping) return;
+
+      // '?' toggles shortcuts modal (may carry shiftKey depending on keyboard layout)
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+        return;
+      }
+
+      if (shortcutsOpen) return;
 
       // Ctrl+Z / Cmd+Z Undo
       if (
@@ -690,16 +998,58 @@ export function App() {
         return;
       }
 
+      // Ctrl+Delete / Ctrl+Backspace (or Cmd on macOS) marks current word as known
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        (e.key === 'Delete' || e.key === 'Backspace')
+      ) {
+        if (activeTab.kind === 'list' && displayedItems[safeActiveIndex]) {
+          e.preventDefault();
+          handleMarkKnown(displayedItems[safeActiveIndex]!.base);
+        }
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // '/' focuses search bar
+      if (e.key === '/' && activeTab.kind === 'list') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      const lower = e.key.toLowerCase();
+
+      // 'f' toggles Focus / List view
+      if (lower === 'f' && activeTab.kind === 'list') {
+        e.preventDefault();
+        setViewMode((m) => (m === 'list' ? 'focus' : 'list'));
+        return;
+      }
+
+      // 'v' toggles Reverse mode
+      if (lower === 'v' && activeTab.kind === 'list') {
+        e.preventDefault();
+        handleToggleReverseMode();
+        return;
+      }
 
       if (activeTab.kind !== 'list' || displayedItems.length === 0) return;
       const currentItem = displayedItems[safeActiveIndex];
       if (!currentItem) return;
 
-      const lower = e.key.toLowerCase();
+      // Digit keys 0-9 set star count with multi-digit debounce
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        handleDigitStarInput(currentItem, e.key);
+        return;
+      }
 
       if (e.key === 'ArrowDown' || lower === 'j') {
         e.preventDefault();
+        flushStarBuffer();
         setActiveIndex((prev) =>
           Math.min(displayedItems.length - 1, prev + 1),
         );
@@ -708,12 +1058,14 @@ export function App() {
 
       if (e.key === 'ArrowUp' || lower === 'k') {
         e.preventDefault();
+        flushStarBuffer();
         setActiveIndex((prev) => Math.max(0, prev - 1));
         return;
       }
 
       if (e.key === 'ArrowRight' && viewMode === 'focus') {
         e.preventDefault();
+        flushStarBuffer();
         setActiveIndex((prev) =>
           Math.min(displayedItems.length - 1, prev + 1),
         );
@@ -722,6 +1074,7 @@ export function App() {
 
       if (e.key === 'ArrowLeft' && viewMode === 'focus') {
         e.preventDefault();
+        flushStarBuffer();
         setActiveIndex((prev) => Math.max(0, prev - 1));
         return;
       }
@@ -744,6 +1097,20 @@ export function App() {
         return;
       }
 
+      if (lower === 'r') {
+        e.preventDefault();
+        if (reverseMode || currentItem.furigana || currentItem.romaji) {
+          handleToggleReading(currentItem.base);
+        }
+        return;
+      }
+
+      if (lower === 't') {
+        e.preventDefault();
+        handleToggleTranslation(currentItem);
+        return;
+      }
+
       if (lower === 'm') {
         e.preventDefault();
         handleToggleBookmark(currentItem.base);
@@ -752,6 +1119,7 @@ export function App() {
 
       if (lower === 'b') {
         e.preventDefault();
+        flushStarBuffer();
         const nextIdx = findNextBookmarkIndex(displayedItems, safeActiveIndex);
         if (nextIdx === -1) {
           showToast('Aucun marque-page dans cette vue');
@@ -771,7 +1139,11 @@ export function App() {
         // Let focused buttons execute their own action if explicitly tabbed to
         if (tagName === 'BUTTON') return;
         e.preventDefault();
-        handleOpenJisho(currentItem.base);
+        if (reverseMode && !revealedWords.has(currentItem.base)) {
+          handleToggleReading(currentItem.base);
+          return;
+        }
+        handleWordPrimaryAction(currentItem);
       }
     };
 
@@ -784,29 +1156,31 @@ export function App() {
     displayedItems,
     safeActiveIndex,
     viewMode,
+    reverseMode,
+    revealedWords,
+    cancelStarBuffer,
+    flushStarBuffer,
     handleSave,
     handleUndo,
     handleAdjustStars,
+    handleDigitStarInput,
     handleMarkKnown,
     handleToggleBookmark,
+    handleToggleReading,
+    handleToggleReverseMode,
+    handleToggleTranslation,
     handleCopyAiPrompt,
-    handleOpenJisho,
+    handleWordPrimaryAction,
     showToast,
   ]);
 
   const wordCountsByFile = useMemo(() => {
     const counts: Record<string, number> = {};
-    const sourceByFile = new Map(sources.map((s) => [s.filename, s]));
-    const workMetaByFile = new Map(workFilesMeta.map((w) => [w.filename, w]));
     for (const [k, list] of Object.entries(snapshot.workFiles)) {
-      const metaMap = buildWordMetadataMap(
-        sourceByFile.get(k),
-        workMetaByFile.get(k),
-      );
-      counts[k] = countCountableWords(list, metaMap);
+      counts[k] = countCountableWords(list, metaByDeck[k]);
     }
     return counts;
-  }, [snapshot.workFiles, sources, workFilesMeta]);
+  }, [snapshot.workFiles, metaByDeck]);
 
   const countableKnownCount = useMemo(
     () => countCountableWords(snapshot.known, globalMetaByWord),
@@ -818,6 +1192,7 @@ export function App() {
       <LoginScreen
         loading={connecting}
         error={connectError}
+        initialRepo={initialRepo}
         onConnect={handleConnect}
       />
     );
@@ -835,7 +1210,7 @@ export function App() {
         dirtyState={dirtyState}
         saving={saving}
         reloading={reloading}
-        canUndo={undoStack.length > 0}
+        canUndo={undoStack.length > 0 || pendingStarsInput !== null}
         viewMode={viewMode}
         onToggleViewMode={() =>
           setViewMode((m) => (m === 'list' ? 'focus' : 'list'))
@@ -865,7 +1240,9 @@ export function App() {
         <KnownView
           knownWords={snapshot.known}
           sources={sources}
+          workFiles={snapshot.workFiles}
           metaByWord={globalMetaByWord}
+          metaByDeck={metaByDeck}
           onRestore={handleRestoreKnown}
           onRestoreDeck={handleRestoreDeck}
           onRestoreAll={handleRestoreAllKnown}
@@ -881,8 +1258,12 @@ export function App() {
             categoryFamilies={categoryFamilies}
             hasRevealableReadings={hasRevealableReadings}
             allReadingsRevealed={allReadingsRevealed}
+            wordActionMode={wordActionMode}
+            reverseMode={reverseMode}
             searchInputRef={searchInputRef}
             onUpdateFilter={handleUpdateFilter}
+            onChangeWordActionMode={setWordActionMode}
+            onToggleReverseMode={handleToggleReverseMode}
             onToggleShuffle={handleToggleShuffle}
             onReshuffle={handleReshuffle}
             onResetFilters={handleResetFilters}
@@ -899,9 +1280,14 @@ export function App() {
                 totalPages={totalPages}
                 totalMatchingRaw={totalMatchingRaw}
                 revealedWords={revealedWords}
+                shownTranslations={shownTranslations}
+                wordActionMode={wordActionMode}
+                reverseMode={reverseMode}
+                pendingStarsInput={pendingStarsInput}
                 onChangePage={handleChangePage}
                 onToggleReading={handleToggleReading}
-                onSelectIndex={setActiveIndex}
+                onSelectIndex={handleSelectIndex}
+                onWordPrimaryAction={handleWordPrimaryAction}
                 onOpenJisho={handleOpenJisho}
                 onCopyAiPrompt={handleCopyAiPrompt}
                 onAdjustStars={handleAdjustStars}
@@ -917,9 +1303,14 @@ export function App() {
                 totalPages={totalPages}
                 totalMatchingRaw={totalMatchingRaw}
                 revealedWords={revealedWords}
+                shownTranslations={shownTranslations}
+                wordActionMode={wordActionMode}
+                reverseMode={reverseMode}
+                pendingStarsInput={pendingStarsInput}
                 onChangePage={handleChangePage}
                 onToggleReading={handleToggleReading}
-                onSelectIndex={setActiveIndex}
+                onSelectIndex={handleSelectIndex}
+                onWordPrimaryAction={handleWordPrimaryAction}
                 onOpenJisho={handleOpenJisho}
                 onCopyAiPrompt={handleCopyAiPrompt}
                 onAdjustStars={handleAdjustStars}

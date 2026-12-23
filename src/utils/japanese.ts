@@ -1,4 +1,4 @@
-import type { ScriptFilter } from '../types';
+import type { ScriptFilter, VocabTranslation } from '../types';
 
 export interface ParsedWord {
   base: string;
@@ -85,6 +85,38 @@ export function normalizeCategories(raw: unknown): string[] {
     out.push(trimmed);
   }
   return out;
+}
+
+export function normalizeTranslations(raw: unknown): VocabTranslation[] {
+  if (!Array.isArray(raw)) return [];
+  const indexed: Array<{ item: VocabTranslation; index: number }> = [];
+  for (let i = 0; i < raw.length; i++) {
+    const entry = raw[i];
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      continue;
+    }
+    const obj = entry as Record<string, unknown>;
+    const en = typeof obj.en === 'string' ? obj.en.trim() : '';
+    if (!en) continue;
+    const rank =
+      typeof obj.rank === 'number' && Number.isFinite(obj.rank)
+        ? obj.rank
+        : i + 1;
+    const normalized: VocabTranslation = { rank, en };
+    if (
+      typeof obj.approx_weight_pct === 'number' &&
+      Number.isFinite(obj.approx_weight_pct)
+    ) {
+      normalized.approx_weight_pct = obj.approx_weight_pct;
+    }
+    indexed.push({ item: normalized, index: i });
+  }
+  indexed.sort((a, b) => a.item.rank - b.item.rank || a.index - b.index);
+  return indexed.map((entry) => entry.item);
+}
+
+export function formatWeightPct(weight: number): string {
+  return Number.isInteger(weight) ? `${weight}%` : `${weight.toFixed(1)}%`;
 }
 
 export function classifyScript(baseWord: string): Exclude<ScriptFilter, 'all'> {

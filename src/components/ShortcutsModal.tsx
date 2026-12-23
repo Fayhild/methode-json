@@ -7,13 +7,23 @@ interface ShortcutsModalProps {
 
 const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: '↑ / ↓  ou  K / J', desc: 'Mot précédent / suivant' },
-  { keys: 'Entrée  ou  Espace', desc: 'Copier le mot + ouvrir/actualiser Jisho' },
+  { keys: '← / →', desc: 'Mot précédent / suivant (vue Focus)' },
+  { keys: 'Entrée  ou  Espace', desc: 'Action principale (Jisho ou Traductions selon le mode)' },
+  { keys: 'R', desc: 'Afficher / masquer la lecture (ou révéler le mot en Reverse)' },
+  { keys: 'T', desc: 'Afficher / masquer les traductions du mot courant' },
+  { keys: 'V', desc: 'Activer / désactiver le mode Reverse (traductions en premier)' },
+  { keys: 'F', desc: 'Basculer entre la vue Liste et la vue Focus' },
   { keys: '+  ou  *', desc: 'Ajouter une étoile de difficulté (*)' },
   { keys: '-', desc: 'Retirer une étoile de difficulté' },
+  { keys: '0 – 9', desc: 'Saisir directement le nombre d’étoiles (ex. 5, 42)' },
   { keys: 'M', desc: 'Poser / retirer un marque-page' },
   { keys: 'B', desc: 'Aller au marque-page suivant (en boucle)' },
   { keys: 'I', desc: 'Copier le prompt IA dans le presse-papier' },
+  { keys: 'Ctrl + Suppr / Retour', desc: 'Marquer comme connu (→ known.json)' },
   { keys: 'Shift + Suppr / Retour', desc: 'Marquer comme connu (→ known.json)' },
+  { keys: '/', desc: 'Aller à la barre de recherche' },
+  { keys: '?', desc: 'Ouvrir / fermer cette aide des raccourcis' },
+  { keys: 'Échap', desc: 'Fermer la modale / quitter la saisie' },
   { keys: 'Ctrl + Z  /  Cmd + Z', desc: 'Annuler la dernière action' },
   { keys: 'Ctrl + S  /  Cmd + S', desc: 'Enregistrer (commit) sur GitHub' },
 ];
@@ -30,10 +40,10 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Raccourcis clavier"
-        className="w-full max-w-lg border border-[#3e3e42] bg-[#252526] shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col border border-[#3e3e42] bg-[#252526] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#3e3e42] px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#3e3e42] px-4 py-3">
           <h2 className="text-sm font-semibold text-[#e4e4e4]">
             Raccourcis clavier
           </h2>
@@ -47,7 +57,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
           </button>
         </div>
 
-        <div className="divide-y divide-[#2d2d30] px-4 py-2">
+        <div className="divide-y divide-[#2d2d30] overflow-y-auto px-4 py-2">
           {SHORTCUTS.map((item) => (
             <div
               key={item.keys}

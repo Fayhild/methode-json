@@ -35,6 +35,14 @@ export type CategoryFilter = string;
 
 export type ViewMode = 'list' | 'focus';
 
+export type WordActionMode = 'jisho' | 'translations';
+
+export interface VocabTranslation {
+  rank: number;
+  en: string;
+  approx_weight_pct?: number;
+}
+
 export type ActiveTab =
   | { kind: 'list'; filename: string }
   | { kind: 'known' };
@@ -46,7 +54,7 @@ export interface FilterState {
   sort: SortOrder;
   script: ScriptFilter;
   status: StatusFilter;
-  category: CategoryFilter;
+  categories: string[]; // Selected category tokens ('family:<id>' or 'sub:<rawCategory>'); empty = all
   batchLimit: BatchLimit;
   batchPage: number; // 1-indexed page when batchLimit !== 'all'
 }
@@ -60,6 +68,7 @@ export interface JsonVocabObject {
   furigana?: string;
   romaji?: string;
   categories?: string[];
+  translations?: VocabTranslation[];
   [key: string]: unknown;
 }
 
@@ -68,6 +77,7 @@ export interface VocabEntry {
   furigana: string;
   romaji: string;
   categories: string[];
+  translations?: VocabTranslation[];
   isCountable: boolean; // False when word contains no kana/kanji (e.g. "ＰＥＴ")
 }
 
@@ -112,6 +122,7 @@ export interface DisplayedWord {
   furigana: string;
   romaji: string;
   categories: string[];
+  translations: VocabTranslation[];
   isCountable: boolean;
 }
 

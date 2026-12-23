@@ -12,6 +12,7 @@ import {
   markWordAsKnown,
   restoreKnownWord,
   restoreKnownWords,
+  setWordStars,
   toggleWordBookmark,
 } from '../utils/vocabState';
 
@@ -59,31 +60,72 @@ describe('vocabState', () => {
     expect(adjustWordStars(snap, 'jlptn5.json', 2, -1)).toBeNull();
   });
 
-  it('marks word as known across all work lists, removes bookmarks, and avoids duplicates', () => {
+  it('sets exact star count with clamping and returns null when unchanged', () => {
     const snap = makeInitialSnapshot();
-    const after = markWordAsKnown(snap, '川');
+    const five = setWordStars(snap, 'jlptn5.json', 2, 5)!;
+    expect(five.workFiles['jlptn5.json']?.[2]).toBe('煙草*****');
+
+    const fortyTwo = setWordStars(five, 'jlptn5.json', 2, 42)!;
+    expect(fortyTwo.workFiles['jlptn5.json']?.[2]).toBe(`煙草${'*'.repeat(42)}`);
+
+    expect(setWordStars(fortyTwo, 'jlptn5.json', 2, 42)).toBeNull();
+
+    const zero = setWordStars(fortyTwo, 'jlptn5.json', 2, 0)!;
+    expect(zero.workFiles['jlptn5.json']?.[2]).toBe('煙草');
+
+    const clamped = setWordStars(snap, 'jlptn5.json', 2, 5000)!;
+    expect(clamped.workFiles['jlptn5.json']?.[2]).toBe(`煙草${'*'.repeat(99)}`);
+  });
+
+  it('marks word as known ONLY in the active deck without propagating to other decks', () => {
+    const snap = makeInitialSnapshot();
+    const after = markWordAsKnown(snap, 'jlptn5.json', '川');
     expect(after.workFiles['jlptn5.json']).toEqual(['学校**', '煙草', '食べる***']);
-    expect(after.workFiles['jlptn4.json']).toEqual(['約束']);
+    // Must NOT be removed from jlptn4.json!
+    expect(after.workFiles['jlptn4.json']).toEqual(['川', '約束']);
     expect(after.known).toEqual(['手', '川']);
 
-    const afterBookmarkWord = markWordAsKnown(after, '煙草');
+    const afterBookmarkWord = markWordAsKnown(after, 'jlptn5.json', '煙草');
     expect(afterBookmarkWord.bookmarks['jlptn5.json']).toBeUndefined();
   });
 
-  it('restores a known word to its original /source/ positions in /work/', () => {
+  it('restores a known word only into the targeted deck and keeps known entry if absent in another deck', () => {
     const snap = makeInitialSnapshot();
-    const afterKnown = markWordAsKnown(snap, '川');
-    const { next, restoredTo } = restoreKnownWord(afterKnown, '川', SOURCES);
+    // Mark 川 known in N5 only -> N4 still has 川
+    const afterN5 = markWordAsKnown(snap, 'jlptn5.json', '川');
+    const groupedAfterN5 = groupKnownWordsByDeck(afterN5.known, SOURCES, afterN5.workFiles);
+    expect(groupedAfterN5.groups.map((g) => g.filename)).toEqual(['jlptn5.json', '__unassigned__']);
+    expect(groupedAfterN5.groups.find((g) => g.filename === 'jlptn5.json')?.words).toEqual(['川']);
+    expect(groupedAfterN5.groups.find((g) => g.filename === 'jlptn4.json')).toBeUndefined();
 
-    expect(restoredTo).toEqual(['jlptn5.json', 'jlptn4.json']);
-    expect(next.known).toEqual(['手']);
-    expect(next.workFiles['jlptn5.json']).toEqual([
+    // Now mark 川 known in N4 too -> both decks have it missing
+    const afterBoth = markWordAsKnown(afterN5, 'jlptn4.json', '川');
+    // Restore ONLY in N5 -> N4 stays missing and 川 stays in known.json!
+    const { next: restoredN5, restoredTo } = restoreKnownWord(
+      afterBoth,
+      '川',
+      SOURCES,
+      'jlptn5.json',
+    );
+    expect(restoredTo).toEqual(['jlptn5.json']);
+    expect(restoredN5.workFiles['jlptn5.json']).toEqual([
       '学校**',
       '川',
       '煙草',
       '食べる***',
     ]);
-    expect(next.workFiles['jlptn4.json']).toEqual(['川', '約束']);
+    expect(restoredN5.workFiles['jlptn4.json']).toEqual(['約束']);
+    expect(restoredN5.known).toEqual(['手', '川']);
+
+    // Now restore in N4 -> removed from known.json as well
+    const { next: restoredAll } = restoreKnownWord(
+      restoredN5,
+      '川',
+      SOURCES,
+      'jlptn4.json',
+    );
+    expect(restoredAll.workFiles['jlptn4.json']).toEqual(['川', '約束']);
+    expect(restoredAll.known).toEqual(['手']);
   });
 
   it('tracks dirty files accurately and resets when reverted', () => {
@@ -247,7 +289,7 @@ describe('vocabState', () => {
     const byVerbFamily = computeDisplayedWords(
       words,
       [],
-      { ...createDefaultFilterState(), category: 'family:verbe' },
+      { ...createDefaultFilterState(), categories: ['family:verbe'] },
       meta,
     );
     expect(byVerbFamily.items.map((i) => i.base)).toEqual(['マッチ']);
@@ -255,7 +297,7 @@ describe('vocabState', () => {
     const bySuruSub = computeDisplayedWords(
       words,
       [],
-      { ...createDefaultFilterState(), category: 'sub:verbe -suru' },
+      { ...createDefaultFilterState(), categories: ['sub:verbe -suru'] },
       meta,
     );
     expect(bySuruSub.items.map((i) => i.base)).toEqual(['マッチ']);

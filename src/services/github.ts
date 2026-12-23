@@ -12,6 +12,7 @@ import {
   formatSectionLabel,
   isKanaOrKanjiWord,
   normalizeCategories,
+  normalizeTranslations,
   parseWordEntry,
   serializeJsonArray,
   serializeJsonObject,
@@ -296,6 +297,7 @@ export function parseVocabArrayJson(rawText: string, filePath: string): ParsedVo
       const furigana = typeof item.furigana === 'string' ? item.furigana.trim() : '';
       const romaji = typeof item.romaji === 'string' ? item.romaji.trim() : '';
       const categories = normalizeCategories(item.categories);
+      const translations = normalizeTranslations(item.translations);
 
       rawWords.push(rawWord);
       entries.push({
@@ -303,17 +305,22 @@ export function parseVocabArrayJson(rawText: string, filePath: string): ParsedVo
         furigana,
         romaji,
         categories,
+        ...(translations.length > 0 ? { translations } : {}),
         isCountable: isKanaOrKanjiWord(base),
       });
 
       if (!entryTemplates[base]) {
-        entryTemplates[base] = {
+        const template: JsonVocabObject = {
           ...item,
           word: base,
           furigana,
           romaji,
           categories,
         };
+        if (item.translations !== undefined) {
+          template.translations = translations;
+        }
+        entryTemplates[base] = template;
       }
       continue;
     }
@@ -362,12 +369,16 @@ export function serializeWorkFileContent(
     }
     const src = sourceByWord.get(base);
     if (src) {
-      return {
+      const obj: JsonVocabObject = {
         word: raw,
         furigana: src.furigana,
         romaji: src.romaji,
         categories: [...src.categories],
       };
+      if (src.translations && src.translations.length > 0) {
+        obj.translations = src.translations.map((t) => ({ ...t }));
+      }
+      return obj;
     }
     return {
       word: raw,

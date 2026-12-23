@@ -7,13 +7,14 @@ import type {
   VocabEntry,
   WorkFileState,
 } from '../types';
-import { matchesCategoryFilter } from './categories';
+import { matchesCategorySelection } from './categories';
 import {
   classifyScript,
   countJapaneseChars,
   formatWordEntry,
   isKanaOrKanjiWord,
   normalizeCategories,
+  normalizeTranslations,
   parseWordEntry,
   stripStars,
 } from './japanese';
@@ -44,12 +45,16 @@ export function buildWordMetadataMap(
       const normalizedCats = normalizeCategories(tpl.categories);
       const categories =
         normalizedCats.length > 0 ? normalizedCats : existing?.categories ?? [];
+      const normalizedTrans = normalizeTranslations(tpl.translations);
+      const translations =
+        normalizedTrans.length > 0 ? normalizedTrans : existing?.translations;
 
       map[base] = {
         word: base,
         furigana,
         romaji,
         categories,
+        ...(translations && translations.length > 0 ? { translations } : {}),
         isCountable: isKanaOrKanjiWord(base),
       };
     }
@@ -70,12 +75,19 @@ export function buildGlobalWordMetadataMap(
       map[entry.word] = entry;
       return;
     }
+    const mergedTranslations =
+      existing.translations && existing.translations.length > 0
+        ? existing.translations
+        : entry.translations;
     map[entry.word] = {
       word: entry.word,
       furigana: existing.furigana || entry.furigana,
       romaji: existing.romaji || entry.romaji,
       categories:
         existing.categories.length > 0 ? existing.categories : entry.categories,
+      ...(mergedTranslations && mergedTranslations.length > 0
+        ? { translations: mergedTranslations }
+        : {}),
       isCountable: existing.isCountable,
     };
   };
@@ -90,11 +102,13 @@ export function buildGlobalWordMetadataMap(
   for (const wf of workFilesMeta) {
     if (!wf.entryTemplates) continue;
     for (const [base, tpl] of Object.entries(wf.entryTemplates)) {
+      const translations = normalizeTranslations(tpl.translations);
       mergeEntry({
         word: base,
         furigana: typeof tpl.furigana === 'string' ? tpl.furigana.trim() : '',
         romaji: typeof tpl.romaji === 'string' ? tpl.romaji.trim() : '',
         categories: normalizeCategories(tpl.categories),
+        ...(translations.length > 0 ? { translations } : {}),
         isCountable: isKanaOrKanjiWord(base),
       });
     }
@@ -214,23 +228,52 @@ export function adjustWordStars(
   return next;
 }
 
+export function setWordStars(
+  snapshot: VocabDataSnapshot,
+  filename: string,
+  originalIndex: number,
+  count: number,
+): VocabDataSnapshot | null {
+  const list = snapshot.workFiles[filename];
+  if (!list || originalIndex < 0 || originalIndex >= list.length) {
+    return null;
+  }
+  const raw = list[originalIndex];
+  if (raw === undefined) return null;
+
+  const { base, stars } = parseWordEntry(raw);
+  const nextStars = Math.max(0, Math.min(99, Math.floor(count)));
+  if (nextStars === stars) {
+    return null;
+  }
+
+  const next = cloneSnapshot(snapshot);
+  const targetList = next.workFiles[filename];
+  if (!targetList) return null;
+  targetList[originalIndex] = formatWordEntry(base, nextStars);
+  return next;
+}
+
 export function markWordAsKnown(
   snapshot: VocabDataSnapshot,
+  filename: string,
   cleanWord: string,
 ): VocabDataSnapshot {
   const target = stripStars(cleanWord);
   const next = cloneSnapshot(snapshot);
 
-  // Remove from ALL work files (also eliminates duplicates across levels)
-  for (const filename of Object.keys(next.workFiles)) {
-    const words = next.workFiles[filename] ?? [];
-    next.workFiles[filename] = words.filter((entry) => stripStars(entry) !== target);
+  // Remove ONLY from the active deck (no cross-deck propagation!)
+  if (next.workFiles[filename]) {
+    next.workFiles[filename] = next.workFiles[filename].filter(
+      (entry) => stripStars(entry) !== target,
+    );
   }
 
-  // Clean up bookmarks referencing this word
-  for (const filename of Object.keys(next.bookmarks)) {
-    const marks = next.bookmarks[filename] ?? [];
-    const filtered = marks.filter((w) => stripStars(w) !== target);
+  // Clean up bookmarks referencing this word ONLY in the active deck
+  if (next.bookmarks[filename]) {
+    const filtered = next.bookmarks[filename].filter(
+      (w) => stripStars(w) !== target,
+    );
     if (filtered.length > 0) {
       next.bookmarks[filename] = filtered;
     } else {
@@ -246,10 +289,28 @@ export function markWordAsKnown(
   return next;
 }
 
+function isWordAbsentFromAnyDeck(
+  word: string,
+  sources: SourceFile[],
+  workFiles: Record<string, string[]>,
+): boolean {
+  for (const src of sources) {
+    if (!src.words.includes(word)) continue;
+    const workList = workFiles[src.filename];
+    if (!workList) continue;
+    const present = workList.some((entry) => stripStars(entry) === word);
+    if (!present) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function restoreKnownWords(
   snapshot: VocabDataSnapshot,
   cleanWords: string[],
   sources: SourceFile[],
+  targetFilename?: string,
 ): {
   next: VocabDataSnapshot;
   removedCount: number;
@@ -263,14 +324,17 @@ export function restoreKnownWords(
     return { next, removedCount: 0, restoredFiles: [], alreadyPresentFiles: [] };
   }
 
-  const beforeLen = next.known.length;
-  next.known = next.known.filter((w) => !targetSet.has(stripStars(w)));
-  const removedCount = beforeLen - next.known.length;
-
   const restoredFiles: string[] = [];
   const alreadyPresentFiles: string[] = [];
 
-  for (const src of sources) {
+  const candidateSources =
+    targetFilename === '__unassigned__'
+      ? []
+      : targetFilename
+        ? sources.filter((src) => src.filename === targetFilename)
+        : sources;
+
+  for (const src of candidateSources) {
     const targetsInSrc: Array<{ word: string; srcIdx: number }> = [];
     const seenInSrc = new Set<string>();
 
@@ -307,6 +371,8 @@ export function restoreKnownWords(
         continue;
       }
 
+      // When restoring across all decks (no targetFilename), only restore to decks
+      // where the word is actually missing (already guaranteed by indexByWord check above).
       // Insert after nearest preceding present source word, or before nearest following present source word
       let insertAt = workList.length;
       let foundAnchor = false;
@@ -343,6 +409,16 @@ export function restoreKnownWords(
     }
   }
 
+  // Remove from known.json only if no other deck still treats the word as known
+  const beforeLen = next.known.length;
+  next.known = next.known.filter((rawWord) => {
+    const clean = stripStars(rawWord);
+    if (!targetSet.has(clean)) return true;
+    if (!targetFilename || targetFilename === '__unassigned__') return false;
+    return isWordAbsentFromAnyDeck(clean, sources, next.workFiles);
+  });
+  const removedCount = beforeLen - next.known.length;
+
   return { next, removedCount, restoredFiles, alreadyPresentFiles };
 }
 
@@ -350,11 +426,13 @@ export function restoreKnownWord(
   snapshot: VocabDataSnapshot,
   cleanWord: string,
   sources: SourceFile[],
+  targetFilename?: string,
 ): { next: VocabDataSnapshot; restoredTo: string[] } {
   const { next, restoredFiles, alreadyPresentFiles } = restoreKnownWords(
     snapshot,
     [cleanWord],
     sources,
+    targetFilename,
   );
   const restoredSet = new Set([...restoredFiles, ...alreadyPresentFiles]);
   const restoredTo = sources
@@ -379,6 +457,7 @@ export interface GroupedKnownWords {
 export function groupKnownWordsByDeck(
   knownWords: string[],
   sources: SourceFile[],
+  workFiles?: Record<string, string[]>,
 ): GroupedKnownWords {
   const uniqueKnown: string[] = [];
   const knownSet = new Set<string>();
@@ -395,9 +474,15 @@ export function groupKnownWordsByDeck(
   for (const src of sources) {
     const seenInDeck = new Set<string>();
     const wordsInDeck: string[] = [];
+    const workSet =
+      workFiles && workFiles[src.filename]
+        ? new Set(workFiles[src.filename]!.map(stripStars))
+        : null;
 
     for (const srcWord of src.words) {
       if (!knownSet.has(srcWord) || seenInDeck.has(srcWord)) continue;
+      // If the word is still present in this deck's work file, it is NOT known in this deck
+      if (workSet && workSet.has(srcWord)) continue;
       seenInDeck.add(srcWord);
       wordsInDeck.push(srcWord);
 
@@ -489,7 +574,7 @@ export function createDefaultFilterState(): FilterState {
     sort: 'original',
     script: 'all',
     status: 'all',
-    category: 'all',
+    categories: [],
     batchLimit: 'all',
     batchPage: 1,
   };
@@ -523,6 +608,7 @@ export function computeDisplayedWords(
     const furigana = meta?.furigana ?? '';
     const romaji = meta?.romaji ?? '';
     const categories = meta?.categories ?? [];
+    const translations = meta?.translations ?? [];
     const isCountable = meta ? meta.isCountable : isKanaOrKanjiWord(base);
     const isBookmarked = bookmarkSet.has(base);
 
@@ -531,7 +617,8 @@ export function computeDisplayedWords(
         base.toLowerCase().includes(query) ||
         raw.toLowerCase().includes(query) ||
         furigana.toLowerCase().includes(query) ||
-        romaji.toLowerCase().includes(query);
+        romaji.toLowerCase().includes(query) ||
+        translations.some((t) => t.en.toLowerCase().includes(query));
       if (!matches) {
         continue;
       }
@@ -543,7 +630,7 @@ export function computeDisplayedWords(
       }
     }
 
-    if (!matchesCategoryFilter(categories, filter.category)) {
+    if (!matchesCategorySelection(categories, filter.categories)) {
       continue;
     }
 
@@ -562,6 +649,7 @@ export function computeDisplayedWords(
       furigana,
       romaji,
       categories,
+      translations,
       isCountable,
     });
   }
