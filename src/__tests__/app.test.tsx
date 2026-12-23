@@ -388,7 +388,7 @@ describe('App integration & keyboard workflow', () => {
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(openSpy).not.toHaveBeenCalled();
     expect(screen.getByText('to sleep (lying down)')).toBeTruthy();
-    expect(screen.getByText('43.8%')).toBeTruthy();
+    expect(screen.queryByText('43.8%')).toBeNull();
     expect(screen.getByText('to go to bed')).toBeTruthy();
 
     // Jisho icon button on the right STILL opens Jisho
